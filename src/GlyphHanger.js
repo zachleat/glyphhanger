@@ -135,6 +135,20 @@ class GlyphHanger {
 	}
 
 	async fetchUrls( urls ) {
+		try {
+			await this._fetchUrls( urls );
+		} finally {
+			// A server left open on failure keeps the CLI process alive.
+			if(this.env.requiresWebServer()) {
+				debug("Closing static server");
+				WebServer.close(this.staticServer);
+			}
+
+			await this.env.close();
+		}
+	}
+
+	async _fetchUrls( urls ) {
 		let failCount = 0;
 		if( !urls.length && this.standardInput ) {
 			if( !this.env.isJSDOM() ) {
@@ -169,13 +183,6 @@ class GlyphHanger {
 
 		if( failCount ) {
 			console.log( kleur.red( `${failCount} of ${urls.length} urls failed.` ) );
-		}
-
-		await this.env.close();
-
-		if(this.env.requiresWebServer()) {
-			debug("Closing static server");
-			WebServer.close(this.staticServer);
 		}
 	}
 

@@ -1,13 +1,20 @@
 var assert = require( "assert" );
 var path = require( "path" );
-var childProcess = require( "child_process" );
+const exec = require( "util" ).promisify( require( "child_process" ).exec );
+
+// cmd.js reads stdin, so close it the way execSync does.
+function run( cmd, options ) {
+	let promise = exec( cmd, options );
+	promise.child.stdin.end();
+	return promise;
+}
 
 // Puppeteer can’t launch Chrome on GitHub Actions.
 const itPuppeteer = process.env.CI ? it.skip : it;
 
-describe( "CLI (version, help)", function() {
-	it( "outputs version", function () {
-		let output = childProcess.execSync(`node cmd.js --version`, {
+describe.concurrent( "CLI (version, help)", function() {
+	it( "outputs version", async function () {
+		let { stdout: output } = await run(`node cmd.js --version`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -15,16 +22,16 @@ describe( "CLI (version, help)", function() {
 		assert.equal( output.toString().trim(), pkg.version );
 	});
 
-	it( "outputs help with --help", function () {
-		let output = childProcess.execSync(`node cmd.js --help`, {
+	it( "outputs help with --help", async function () {
+		let { stdout: output } = await run(`node cmd.js --help`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf("usage: glyphhanger") > -1 );
 	});
 
-	it( "outputs help (no arguments)", function () {
-		let output = childProcess.execSync(`node cmd.js`, {
+	it( "outputs help (no arguments)", async function () {
+		let { stdout: output } = await run(`node cmd.js`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -32,61 +39,61 @@ describe( "CLI (version, help)", function() {
 	});
 });
 
-describe( "CLI (urls)", function() {
-	itPuppeteer( "can use a single url", function () {
+describe.concurrent( "CLI (urls)", function() {
+	itPuppeteer( "can use a single url", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/multiple/one.html`, {
+		let { stdout: output } = await run(`node cmd.js test/multiple/one.html`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+61-63" );
 	});
 
-	itPuppeteer( "can use multiple urls", function () {
-		let output = childProcess.execSync(`node cmd.js test/multiple/one.html test/multiple/two.html`, {
+	itPuppeteer( "can use multiple urls", async function () {
+		let { stdout: output } = await run(`node cmd.js test/multiple/one.html test/multiple/two.html`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+61-66" );
 	});
 
-	itPuppeteer( "can use spider", function () {
-		let output = childProcess.execSync(`node cmd.js test/urls/root.html --spider`, {
+	itPuppeteer( "can use spider", async function () {
+		let { stdout: output } = await run(`node cmd.js test/urls/root.html --spider`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-47" );
 	});
 
-	itPuppeteer( "can use spider with limit", function () {
-		let output = childProcess.execSync(`node cmd.js test/urls/root.html --spider-limit=2`, {
+	itPuppeteer( "can use spider with limit", async function () {
+		let { stdout: output } = await run(`node cmd.js test/urls/root.html --spider-limit=2`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-44" );
 	});
 
-	itPuppeteer( "works with emoji (on a local html file)", function () {
+	itPuppeteer( "works with emoji (on a local html file)", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/test-emoji.html`, {
+		let { stdout: output } = await run(`node cmd.js test/test-emoji.html`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+31-34,U+41-44,U+1F4A9");
 	});
 
-	itPuppeteer( "works with emoji (on a local txt file)", function () {
+	itPuppeteer( "works with emoji (on a local txt file)", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/test-emoji.txt`, {
+		let { stdout: output } = await run(`node cmd.js test/test-emoji.txt`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+31-34,U+41-44,U+1F4A9");
 	});
 
-	itPuppeteer( "outputs json per font-family (with --json)", function () {
+	itPuppeteer( "outputs json per font-family (with --json)", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/json/families.html --json`, {
+		let { stdout: output } = await run(`node cmd.js test/json/families.html --json`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -99,9 +106,9 @@ describe( "CLI (urls)", function() {
 		});
 	});
 
-	itPuppeteer( "outputs json per font-family (with empty --family)", function () {
+	itPuppeteer( "outputs json per font-family (with empty --family)", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/json/families.html --family`, {
+		let { stdout: output } = await run(`node cmd.js test/json/families.html --family`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -114,18 +121,18 @@ describe( "CLI (urls)", function() {
 		});
 	});
 
-	itPuppeteer( "outputs results for a single font-family", function () {
+	itPuppeteer( "outputs results for a single font-family", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/json/families.html --family='A Web Font'`, {
+		let { stdout: output } = await run(`node cmd.js test/json/families.html --family='A Web Font'`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+67-69" );
 	});
 
-	itPuppeteer( "outputs results for two font-families", function () {
+	itPuppeteer( "outputs results for two font-families", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/json/families.html --family='A Web Font, monospace'`, {
+		let { stdout: output } = await run(`node cmd.js test/json/families.html --family='A Web Font, monospace'`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -133,41 +140,41 @@ describe( "CLI (urls)", function() {
 	});
 });
 
-describe( "CLI (whitelist)", function() {
-	it( "--whitelist without other arguments (outputs range)", function () {
-		let output = childProcess.execSync(`node cmd.js --whitelist=ABCD`, {
+describe.concurrent( "CLI (whitelist)", function() {
+	it( "--whitelist without other arguments (outputs range)", async function () {
+		let { stdout: output } = await run(`node cmd.js --whitelist=ABCD`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-44" );
 	});
 
-	it( "--whitelist --string (outputs string)", function () {
-		let output = childProcess.execSync(`node cmd.js --whitelist=ABCD --string`, {
+	it( "--whitelist --string (outputs string)", async function () {
+		let { stdout: output } = await run(`node cmd.js --whitelist=ABCD --string`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "ABCD" );
 	});
 
-	it( "--US_ASCII (outputs code points)", function () {
-		let output = childProcess.execSync(`node cmd.js --US_ASCII`, {
+	it( "--US_ASCII (outputs code points)", async function () {
+		let { stdout: output } = await run(`node cmd.js --US_ASCII`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20-7E" );
 	});
 
-	it( "--whitelist --US_ASCII (outputs code points)", function () {
-		let output = childProcess.execSync(`node cmd.js --whitelist=ABCD --US_ASCII`, {
+	it( "--whitelist --US_ASCII (outputs code points)", async function () {
+		let { stdout: output } = await run(`node cmd.js --whitelist=ABCD --US_ASCII`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20-7E" );
 	});
 
-	it( "--whitelist='Unicode Range' --US_ASCII (outputs code points)", function () {
-		let output = childProcess.execSync(`node cmd.js --whitelist="U+09" --US_ASCII`, {
+	it( "--whitelist='Unicode Range' --US_ASCII (outputs code points)", async function () {
+		let { stdout: output } = await run(`node cmd.js --whitelist="U+09" --US_ASCII`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -175,9 +182,9 @@ describe( "CLI (whitelist)", function() {
 	});
 });
 
-describe( "CLI (css)", function() {
-	it( "--css --whitelist='Unicode Range'", function () {
-		let output = childProcess.execSync(`node cmd.js --whitelist="U+09" --css`, {
+describe.concurrent( "CLI (css)", function() {
+	it( "--css --whitelist='Unicode Range'", async function () {
+		let { stdout: output } = await run(`node cmd.js --whitelist="U+09" --css`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -186,8 +193,8 @@ describe( "CLI (css)", function() {
 }`) > - 1);
 	});
 
-	it( "--css --whitelist='String'", function () {
-		let output = childProcess.execSync(`node cmd.js --whitelist="abcd" --css`, {
+	it( "--css --whitelist='String'", async function () {
+		let { stdout: output } = await run(`node cmd.js --whitelist="abcd" --css`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -196,9 +203,9 @@ describe( "CLI (css)", function() {
 }`) > - 1);
 	});
 
-	itPuppeteer( "single url --css", function () {
+	itPuppeteer( "single url --css", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/multiple/one.html --css`, {
+		let { stdout: output } = await run(`node cmd.js test/multiple/one.html --css`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -207,9 +214,9 @@ describe( "CLI (css)", function() {
 }`) > - 1);
 	});
 
-	itPuppeteer( "two font-families --css", function () {
+	itPuppeteer( "two font-families --css", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/json/families.html --family='A Web Font, monospace' --css`, {
+		let { stdout: output } = await run(`node cmd.js test/json/families.html --family='A Web Font, monospace' --css`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
@@ -219,43 +226,43 @@ describe( "CLI (css)", function() {
 }`) > - 1);
 	});
 
-	itPuppeteer( "only returns visible text --onlyVisible", function () {
+	itPuppeteer( "only returns visible text --onlyVisible", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/test-onlyVisible.html --onlyVisible`, {
+		let { stdout: output } = await run(`node cmd.js test/test-onlyVisible.html --onlyVisible`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+31-34" );
 	});
 
-	itPuppeteer( "only returns text from elements matching --cssSelector", function () {
+	itPuppeteer( "only returns text from elements matching --cssSelector", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/test-cssSelector.html --cssSelector="pre"`, {
+		let { stdout: output } = await run(`node cmd.js test/test-cssSelector.html --cssSelector="pre"`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20,U+61,U+63,U+65,U+67-69,U+6D-70,U+73,U+74" );
 	});
 
-	itPuppeteer( "--onlyVisible overrides --cssSelector", function () {
+	itPuppeteer( "--onlyVisible overrides --cssSelector", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/test-cssSelectorVisible.html --cssSelector="pre" --onlyVisible`, {
+		let { stdout: output } = await run(`node cmd.js test/test-cssSelectorVisible.html --cssSelector="pre" --onlyVisible`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20,U+61,U+63,U+65,U+67-69,U+6D-70,U+73,U+74" );
 	});
 
-	it( "System input and --jsdom", function () {
-		let output = childProcess.execSync(`echo "<b>ih</b>" | node cmd.js --jsdom --string`, {
+	it( "System input and --jsdom", async function () {
+		let { stdout: output } = await run(`echo "<b>ih</b>" | node cmd.js --jsdom --string`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "hi" );
 	});
 
-	it( "System input and --jsdom (not HTML, gets transformed to HTML for JSDOM)", function () {
-		let output = childProcess.execSync(`echo "ih" | node cmd.js --jsdom --string`, {
+	it( "System input and --jsdom (not HTML, gets transformed to HTML for JSDOM)", async function () {
+		let { stdout: output } = await run(`echo "ih" | node cmd.js --jsdom --string`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 

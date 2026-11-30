@@ -1,14 +1,21 @@
 var assert = require( "assert" );
 var path = require( "path" );
-var childProcess = require( "child_process" );
+const exec = require( "util" ).promisify( require( "child_process" ).exec );
+
+// cmd.js reads stdin, so close it the way execSync does.
+function run( cmd, options ) {
+	let promise = exec( cmd, options );
+	promise.child.stdin.end();
+	return promise;
+}
 
 // Puppeteer can’t launch Chrome on GitHub Actions.
 const itPuppeteer = process.env.CI ? it.skip : it;
 
-describe( "CLI (pseudos)", function() {
-	itPuppeteer( "works with pseudo elements", function () {
+describe.concurrent( "CLI (pseudos)", function() {
+	itPuppeteer( "works with pseudo elements", async function () {
 
-		let output = childProcess.execSync(`node cmd.js test/pseudos/test.html --json`, {
+		let { stdout: output } = await run(`node cmd.js test/pseudos/test.html --json`, {
 			cwd: path.resolve(__dirname, "..")
 		});
 

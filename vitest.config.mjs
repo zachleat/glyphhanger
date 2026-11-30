@@ -5,5 +5,8 @@ export default defineConfig({
 		include: ["test/*.js"],
 		globals: true,
 		testTimeout: 10000,
+		env: {
+			GLYPHHANGER_PORT_POOL_SIZE: "20",
+		},
 	},
 });

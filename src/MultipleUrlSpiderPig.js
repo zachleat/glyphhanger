@@ -36,22 +36,35 @@ class MultipleSpiderPig {
 	async fetchUrls(urls) {
 		let piggy = await this.getPiggy();
 
-		for( let url of urls ) {
-			if(!WebServer.isValidUrl(url)) {
-				if( !this.staticServer ) {
-					debugSpiderPig("Creating static server");
-					this.staticServer = await WebServer.getStaticServer();
+		try {
+			for( let url of urls ) {
+				let isLocal = !WebServer.isValidUrl(url);
+				if(isLocal) {
+					if( !this.staticServer ) {
+						debugSpiderPig("Creating static server");
+						this.staticServer = await WebServer.getStaticServer();
+					}
 				}
+				url = WebServer.getUrl(url);
+
+				debug("fetching %o", url);
+				let found = [url].concat(await piggy.fetchLocalUrls(url));
+
+				// Return local files as paths, since the next static server may use a different port.
+				if(isLocal) {
+					let origin = new URL(url).origin;
+					found = found.map(foundUrl => {
+						let u = new URL(foundUrl);
+						return u.origin === origin ? decodeURIComponent(u.pathname.slice(1)) + u.search : foundUrl;
+					});
+				}
+
+				this.addUrls(found);
 			}
-			url = WebServer.getUrl(url);
-
-			debug("fetching %o", url);
-			this.addUrls([url]);
-			this.addUrls(await piggy.fetchLocalUrls(url));
+		} finally {
+			debugSpiderPig("Closing static server");
+			WebServer.close(this.staticServer);
 		}
-
-		debugSpiderPig("Closing static server");
-		WebServer.close(this.staticServer);
 	}
 
 	getUrlsWithLimit() {

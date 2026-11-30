@@ -5,7 +5,8 @@ const { URL } = require("url");
 const debug = require("debug")("glyphhanger:webserver");
 
 const SITE_PATH = path.resolve(process.cwd(), ".");
-const SERVER_PORTS = Array.from({ length: 10 }, (_, j) => 8093 + j);
+const SERVER_PORT_POOL_SIZE = parseInt(process.env.GLYPHHANGER_PORT_POOL_SIZE, 10) || 10;
+const SERVER_PORTS = Array.from({ length: SERVER_PORT_POOL_SIZE }, (_, j) => 8093 + j);
 
 let activePort = SERVER_PORTS[0];
 

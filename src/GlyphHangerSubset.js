@@ -1,4 +1,4 @@
-import shell from "shelljs";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { filesize } from "filesize";
 import path from "node:path";
@@ -101,27 +101,28 @@ export default class GlyphHangerSubset {
 		var outputFilename = this.getFilenameFromTTFPath( inputFile, format );
 		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;
 		var outputFullPath = path.join( outputDir, outputFilename );
-		var cmd = [ "pyftsubset" ];
-		cmd.push( "\"" + inputFile + "\"" );
-		cmd.push( "--output-file=\"" + outputFullPath + "\"" );
-		cmd.push( "--unicodes=" + unicodes );
-		cmd.push( "--layout-features=\"*\"" );
+		var args = [];
+		args.push( inputFile );
+		args.push( "--output-file=" + outputFullPath );
+		args.push( "--unicodes=" + unicodes );
+		args.push( "--layout-features=*" );
 		if( format ) {
 			format = format.toLowerCase();
 
-			cmd.push( "--flavor=" + format );
+			args.push( "--flavor=" + format );
 		}
 
-		if( !shell.which( "pyftsubset" ) ) {
+		debug("command: pyftsubset %o", args);
+
+		let result = spawnSync( "pyftsubset", args, { stdio: "inherit" } );
+		if( result.error?.code === "ENOENT" ) {
 			console.log( "`pyftsubset` from fonttools is required for the --subset feature." );
-			shell.exit(1);
+			process.exit(1);
 		}
 
-		debug("command: %o", cmd.join( " " ));
-
-		if( shell.exec( cmd.join( " " ) ).code !== 0 ) {
-			shell.echo( "Error: pyftsubset command failed (" + cmd.join( " " ) + ")." );
-			shell.exit(1);
+		if( result.status !== 0 ) {
+			console.log( "Error: pyftsubset command failed (pyftsubset " + args.join( " " ) + ")." );
+			process.exit(1);
 		}
 
 		if( !unicodes ) {

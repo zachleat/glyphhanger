@@ -167,6 +167,9 @@ export default class GlyphHangerSubset {
 		var outputFilename = this.getFilenameFromTTFPath( inputFile, format === "ttf" ? undefined : format );
 		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;
 		var outputFullPath = path.join( outputDir, outputFilename );
+		if( outputDir ) {
+			fs.mkdirSync( outputDir, { recursive: true } );
+		}
 
 		let output = sfnt;
 		if( format === "woff" ) {

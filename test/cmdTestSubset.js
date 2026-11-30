@@ -84,4 +84,16 @@ describe( "CLI (subset)", function() {
 		}
 		fs.rmSync(dir, { recursive: true });
 	});
+
+	it( "--subset --css --output to a new directory", function () {
+		let dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "glyphhanger-test-")), "dist");
+
+		childProcess.execSync(`node cmd.js --whitelist=ABC --subset=test/fonts/lato/LatoLatin-Regular.ttf --formats=woff2 --css --engine=harfbuzz --output=${dir}`, {
+			cwd: path.resolve(import.meta.dirname, "..")
+		});
+
+		assert.ok( fs.existsSync( path.join(dir, "LatoLatin-Regular-subset.woff2") ) );
+		assert.ok( fs.readFileSync( path.join(dir, "LatoLatin-Regular.css"), "utf8" ).includes( `src: url(LatoLatin-Regular-subset.woff2) format("woff2");` ) );
+		fs.rmSync(path.dirname(dir), { recursive: true });
+	});
 });

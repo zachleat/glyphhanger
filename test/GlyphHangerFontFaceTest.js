@@ -21,4 +21,9 @@ describe( "GlyphHangerFontFace", function() {
 		assert.ok( !css.includes( "font-weight" ) );
 		assert.ok( !css.includes( "font-stretch" ) );
 	});
+
+	it( "uses src URLs relative to the CSS file", function() {
+		let css = getFontFace( "test/fonts/lato/LatoLatin-Regular.ttf" );
+		assert.ok( css.includes( `  src: url(LatoLatin-Regular-subset.woff2) format("woff2");` ) );
+	});
 });

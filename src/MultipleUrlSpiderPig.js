@@ -1,9 +1,11 @@
-const WebServer = require("./WebServer");
-const SpiderPig = require("@zachleat/spider-pig");
-const debug = require("debug")("glyphhanger");
-const debugSpiderPig = require("debug")("glyphhanger:spiderpig");
+import SpiderPig from "@zachleat/spider-pig";
+import createDebug from "debug";
+import WebServer from "./WebServer.js";
 
-class MultipleSpiderPig {
+const debug = createDebug("glyphhanger");
+const debugSpiderPig = createDebug("glyphhanger:spiderpig");
+
+export default class MultipleSpiderPig {
 	constructor() {
 		this.limit = 10;
 		this.urls = [];
@@ -88,5 +90,3 @@ class MultipleSpiderPig {
 		}
 	}
 }
-
-module.exports = MultipleSpiderPig;

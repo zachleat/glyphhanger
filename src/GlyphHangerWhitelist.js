@@ -1,6 +1,6 @@
-var CharacterSet = require( "characterset" );
+import CharacterSet from "characterset";
 
-class GlyphHangerWhitelist {
+export default class GlyphHangerWhitelist {
 
 	constructor( chars, presets ) {
 		presets = presets || {};
@@ -50,6 +50,3 @@ class GlyphHangerWhitelist {
 		return this.whitelist.toHexRangeString();
 	}
 }
-
-
-module.exports = GlyphHangerWhitelist;

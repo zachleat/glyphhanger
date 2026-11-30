@@ -1,5 +1,6 @@
-const assert = require( "assert" );
-const GlyphHangerSubset = require( "../src/GlyphHangerSubset" );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import GlyphHangerSubset from "../src/GlyphHangerSubset.js";
 
 describe( "GlyphHangerSubset", function() {
 	it( "getFilenameFromTTFPath", function() {

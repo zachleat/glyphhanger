@@ -1,18 +1,22 @@
-const kleur = require("kleur");
-const path = require( "path" );
-const fs = require( "fs" );
-const fsp = fs.promises;
-const jsdom = require("jsdom");
+import kleur from "kleur";
+import path from "node:path";
+import fsp from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import jsdom from "jsdom";
+import puppeteer from "puppeteer";
+import getStdin from "get-stdin";
+import createDebug from "debug";
+import WebServer from "./WebServer.js";
+
 const { JSDOM } = jsdom;
-const puppeteer = require("puppeteer");
-const getStdin = require('get-stdin');
-const WebServer = require("./WebServer");
-const debugNodes = require("debug")("glyphhanger:nodes");
+const debugNodes = createDebug("glyphhanger:nodes");
+const CHARACTERSET_PATH = fileURLToPath(import.meta.resolve("characterset"));
+const GLYPHHANGER_SCRIPT_PATH = path.resolve(import.meta.dirname, "glyphhanger-script.cjs");
 
 class EnvironmentScripts {
 	constructor() {
-		this.charactersetPath = require.resolve("characterset");
-		this.glyphhangerPath = path.resolve(__dirname, "../src/glyphhanger-script.js");
+		this.charactersetPath = CHARACTERSET_PATH;
+		this.glyphhangerPath = GLYPHHANGER_SCRIPT_PATH;
 	}
 
 	async read() {
@@ -139,11 +143,11 @@ class PuppeteerEnvironment {
 			});
 
 			await page.addScriptTag({
-				path: require.resolve("characterset")
+				path: CHARACTERSET_PATH
 			});
 
 			await page.addScriptTag({
-				path: path.resolve(__dirname, "../src/glyphhanger-script.js")
+				path: GLYPHHANGER_SCRIPT_PATH
 			});
 
 			return page;
@@ -181,7 +185,7 @@ class PuppeteerEnvironment {
 	}
 }
 
-class GlyphHangerEnvironment {
+export default class GlyphHangerEnvironment {
 	setEnvironment(env) {
 		this.envStr = env.toLowerCase();
 	}
@@ -222,5 +226,3 @@ class GlyphHangerEnvironment {
 		return await this.env.close();
 	}
 }
-
-module.exports = GlyphHangerEnvironment;

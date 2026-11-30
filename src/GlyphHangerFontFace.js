@@ -1,9 +1,9 @@
-const parsePath = require("parse-filepath");
-const fs = require("fs");
-const path = require( "path" );
-const pkg = require("../package.json");
+import parsePath from "parse-filepath";
+import fs from "node:fs";
+import path from "node:path";
+import pkg from "../package.json" with { type: "json" };
 
-class GlyphHangerFontFace {
+export default class GlyphHangerFontFace {
 	constructor() {
 		this.cssOutput = false;
 	}
@@ -104,5 +104,3 @@ ${this.toString(filePath, outputDir)}`, {"encoding": "utf8"});
 		}
 	}
 }
-
-module.exports = GlyphHangerFontFace;

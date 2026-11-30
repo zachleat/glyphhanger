@@ -1,5 +1,6 @@
-const assert = require( "assert" );
-const GlyphHanger = require( "../src/GlyphHanger.js" );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import GlyphHanger from "../src/GlyphHanger.js";
 
 describe( "Integration test (using JSDOM)", function() {
 

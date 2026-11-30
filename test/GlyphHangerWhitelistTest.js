@@ -1,6 +1,7 @@
-const assert = require( "assert" );
-const GlyphHangerWhitelist = require( "../src/GlyphHangerWhitelist" );
-const CharacterSet = require( "characterset" );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import GlyphHangerWhitelist from "../src/GlyphHangerWhitelist.js";
+import CharacterSet from "characterset";
 
 describe( "GlyphHangerWhitelist", function() {
 	describe( "constructor", function() {

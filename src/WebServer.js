@@ -1,8 +1,9 @@
-const connect = require("connect");
-const serveStatic = require("serve-static");
-const path = require( "path" );
-const { URL } = require("url");
-const debug = require("debug")("glyphhanger:webserver");
+import connect from "connect";
+import serveStatic from "serve-static";
+import path from "node:path";
+import createDebug from "debug";
+
+const debug = createDebug("glyphhanger:webserver");
 
 const SITE_PATH = path.resolve(process.cwd(), ".");
 const SERVER_PORT_POOL_SIZE = parseInt(process.env.GLYPHHANGER_PORT_POOL_SIZE, 10) || 10;
@@ -10,7 +11,7 @@ const SERVER_PORTS = Array.from({ length: SERVER_PORT_POOL_SIZE }, (_, j) => 809
 
 let activePort = SERVER_PORTS[0];
 
-class WebServer {
+export default class WebServer {
 	static isValidUrl(url) {
 		try {
 			new URL(url);
@@ -71,5 +72,3 @@ class WebServer {
 		}
 	}
 }
-
-module.exports = WebServer;

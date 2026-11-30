@@ -1,7 +1,8 @@
-var assert = require( "assert" );
-var path = require( "path" );
-var childProcess = require( "child_process" );
-var fs = require( "fs" );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import path from "node:path";
+import childProcess from "node:child_process";
+import fs from "node:fs";
 
 // TODO glyphhanger --subset=*.ttf																(file format conversion)
 // DONE glyphhanger --subset=*.ttf --whitelist=ABCD								(reduce to whitelist characters)
@@ -14,7 +15,7 @@ describe( "CLI (subset)", function() {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		var subsetPath = fontPath.split( ".ttf" ).join( "-subset.ttf" );
@@ -28,7 +29,7 @@ describe( "CLI (subset)", function() {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf --css`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		var subsetPath = fontPath.split( ".ttf" ).join( "-subset.ttf" );

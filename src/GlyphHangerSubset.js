@@ -1,14 +1,16 @@
-const shell = require( "shelljs" );
-const parsePath = require( "parse-filepath" );
-const fs = require( "fs" );
-const { filesize } = require( "filesize" );
-const path = require( "path" );
-const kleur = require("kleur");
-const glob = require( "glob" );
-const GlyphHangerFormat = require("./GlyphHangerFormat");
-const debug = require("debug")("glyphhanger:subset");
+import shell from "shelljs";
+import parsePath from "parse-filepath";
+import fs from "node:fs";
+import { filesize } from "filesize";
+import path from "node:path";
+import kleur from "kleur";
+import { globSync } from "glob";
+import createDebug from "debug";
+import GlyphHangerFormat from "./GlyphHangerFormat.js";
 
-class GlyphHangerSubset {
+const debug = createDebug("glyphhanger:subset");
+
+export default class GlyphHangerSubset {
 	constructor() {
 		this.formats = new GlyphHangerFormat();
 	}
@@ -24,7 +26,7 @@ class GlyphHangerSubset {
 	}
 
 	setFontFilesGlob( ttfFilesGlob ) {
-		this.fontPaths = glob.sync( ttfFilesGlob );
+		this.fontPaths = globSync( ttfFilesGlob );
 	}
 
 	setFontFiles( ttfFontFiles ) {
@@ -132,5 +134,3 @@ class GlyphHangerSubset {
 		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + kleur.red( filesize( inputStat.size ) ) + ", now " + kleur.green( filesize( outputStat.size ) ) + ")" );
 	}
 }
-
-module.exports = GlyphHangerSubset;

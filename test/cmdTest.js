@@ -1,6 +1,11 @@
-var assert = require( "assert" );
-var path = require( "path" );
-const exec = require( "util" ).promisify( require( "child_process" ).exec );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import path from "node:path";
+import { promisify } from "node:util";
+import childProcess from "node:child_process";
+import pkg from "../package.json" with { type: "json" };
+
+const exec = promisify( childProcess.exec );
 
 // cmd.js reads stdin, so close it the way execSync does.
 function run( cmd, options ) {
@@ -15,16 +20,15 @@ const itPuppeteer = process.env.CI ? it.skip : it;
 describe.concurrent( "CLI (version, help)", function() {
 	it( "outputs version", async function () {
 		let { stdout: output } = await run(`node cmd.js --version`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
-		let pkg = require("../package.json");
 		assert.equal( output.toString().trim(), pkg.version );
 	});
 
 	it( "outputs help with --help", async function () {
 		let { stdout: output } = await run(`node cmd.js --help`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf("usage: glyphhanger") > -1 );
@@ -32,7 +36,7 @@ describe.concurrent( "CLI (version, help)", function() {
 
 	it( "outputs help (no arguments)", async function () {
 		let { stdout: output } = await run(`node cmd.js`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf("usage: glyphhanger") > -1 );
@@ -43,7 +47,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "can use a single url", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/multiple/one.html`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+61-63" );
@@ -51,7 +55,7 @@ describe.concurrent( "CLI (urls)", function() {
 
 	itPuppeteer( "can use multiple urls", async function () {
 		let { stdout: output } = await run(`node cmd.js test/multiple/one.html test/multiple/two.html`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+61-66" );
@@ -59,7 +63,7 @@ describe.concurrent( "CLI (urls)", function() {
 
 	itPuppeteer( "can use spider", async function () {
 		let { stdout: output } = await run(`node cmd.js test/urls/root.html --spider`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-47" );
@@ -67,7 +71,7 @@ describe.concurrent( "CLI (urls)", function() {
 
 	itPuppeteer( "can use spider with limit", async function () {
 		let { stdout: output } = await run(`node cmd.js test/urls/root.html --spider-limit=2`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-44" );
@@ -76,7 +80,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "works with emoji (on a local html file)", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/test-emoji.html`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+31-34,U+41-44,U+1F4A9");
@@ -85,7 +89,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "works with emoji (on a local txt file)", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/test-emoji.txt`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+31-34,U+41-44,U+1F4A9");
@@ -94,7 +98,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "outputs json per font-family (with --json)", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/json/families.html --json`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		let json = JSON.parse(output.toString().trim());
@@ -109,7 +113,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "outputs json per font-family (with empty --family)", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/json/families.html --family`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		let json = JSON.parse(output.toString().trim());
@@ -124,7 +128,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "outputs results for a single font-family", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/json/families.html --family='A Web Font'`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+67-69" );
@@ -133,7 +137,7 @@ describe.concurrent( "CLI (urls)", function() {
 	itPuppeteer( "outputs results for two font-families", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/json/families.html --family='A Web Font, monospace'`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.deepEqual( output.toString().trim(), "U+64-69" );
@@ -143,7 +147,7 @@ describe.concurrent( "CLI (urls)", function() {
 describe.concurrent( "CLI (whitelist)", function() {
 	it( "--whitelist without other arguments (outputs range)", async function () {
 		let { stdout: output } = await run(`node cmd.js --whitelist=ABCD`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-44" );
@@ -151,7 +155,7 @@ describe.concurrent( "CLI (whitelist)", function() {
 
 	it( "--whitelist --string (outputs string)", async function () {
 		let { stdout: output } = await run(`node cmd.js --whitelist=ABCD --string`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "ABCD" );
@@ -159,7 +163,7 @@ describe.concurrent( "CLI (whitelist)", function() {
 
 	it( "--US_ASCII (outputs code points)", async function () {
 		let { stdout: output } = await run(`node cmd.js --US_ASCII`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20-7E" );
@@ -167,7 +171,7 @@ describe.concurrent( "CLI (whitelist)", function() {
 
 	it( "--whitelist --US_ASCII (outputs code points)", async function () {
 		let { stdout: output } = await run(`node cmd.js --whitelist=ABCD --US_ASCII`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20-7E" );
@@ -175,7 +179,7 @@ describe.concurrent( "CLI (whitelist)", function() {
 
 	it( "--whitelist='Unicode Range' --US_ASCII (outputs code points)", async function () {
 		let { stdout: output } = await run(`node cmd.js --whitelist="U+09" --US_ASCII`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+9,U+20-7E" );
@@ -185,7 +189,7 @@ describe.concurrent( "CLI (whitelist)", function() {
 describe.concurrent( "CLI (css)", function() {
 	it( "--css --whitelist='Unicode Range'", async function () {
 		let { stdout: output } = await run(`node cmd.js --whitelist="U+09" --css`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf(`@font-face {
@@ -195,7 +199,7 @@ describe.concurrent( "CLI (css)", function() {
 
 	it( "--css --whitelist='String'", async function () {
 		let { stdout: output } = await run(`node cmd.js --whitelist="abcd" --css`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf(`@font-face {
@@ -206,7 +210,7 @@ describe.concurrent( "CLI (css)", function() {
 	itPuppeteer( "single url --css", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/multiple/one.html --css`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf(`@font-face {
@@ -217,7 +221,7 @@ describe.concurrent( "CLI (css)", function() {
 	itPuppeteer( "two font-families --css", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/json/families.html --family='A Web Font, monospace' --css`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.ok( output.toString().indexOf(`@font-face {
@@ -229,7 +233,7 @@ describe.concurrent( "CLI (css)", function() {
 	itPuppeteer( "only returns visible text --onlyVisible", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/test-onlyVisible.html --onlyVisible`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+31-34" );
@@ -238,7 +242,7 @@ describe.concurrent( "CLI (css)", function() {
 	itPuppeteer( "only returns text from elements matching --cssSelector", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/test-cssSelector.html --cssSelector="pre"`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20,U+61,U+63,U+65,U+67-69,U+6D-70,U+73,U+74" );
@@ -247,7 +251,7 @@ describe.concurrent( "CLI (css)", function() {
 	itPuppeteer( "--onlyVisible overrides --cssSelector", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/test-cssSelectorVisible.html --cssSelector="pre" --onlyVisible`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20,U+61,U+63,U+65,U+67-69,U+6D-70,U+73,U+74" );
@@ -255,7 +259,7 @@ describe.concurrent( "CLI (css)", function() {
 
 	it( "System input and --jsdom", async function () {
 		let { stdout: output } = await run(`echo "<b>ih</b>" | node cmd.js --jsdom --string`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "hi" );
@@ -263,7 +267,7 @@ describe.concurrent( "CLI (css)", function() {
 
 	it( "System input and --jsdom (not HTML, gets transformed to HTML for JSDOM)", async function () {
 		let { stdout: output } = await run(`echo "ih" | node cmd.js --jsdom --string`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "hi" );

@@ -1,11 +1,13 @@
-const kleur = require("kleur");
-const CharacterSet = require( "characterset" );
-const WebServer = require( "./WebServer" );
-const GlyphHangerWhitelist = require( "./GlyphHangerWhitelist" );
-const GlyphHangerEnvironment = require( "./GlyphHangerEnvironment" );
-const debug = require("debug")("glyphhanger");
+import kleur from "kleur";
+import CharacterSet from "characterset";
+import createDebug from "debug";
+import WebServer from "./WebServer.js";
+import GlyphHangerWhitelist from "./GlyphHangerWhitelist.js";
+import GlyphHangerEnvironment from "./GlyphHangerEnvironment.js";
 
-class GlyphHanger {
+const debug = createDebug("glyphhanger");
+
+export default class GlyphHanger {
 	constructor() {
 		this.sets = {
 			"*": new CharacterSet()
@@ -270,5 +272,3 @@ class GlyphHanger {
 		console.log( out.join( "\n" ) );
 	}
 }
-
-module.exports = GlyphHanger;

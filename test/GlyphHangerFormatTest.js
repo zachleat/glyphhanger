@@ -1,5 +1,6 @@
-const assert = require( "assert" );
-const GlyphHangerFormat = require( "../src/GlyphHangerFormat" );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import GlyphHangerFormat from "../src/GlyphHangerFormat.js";
 
 describe( "GlyphHangerFormat", function() {
 	it( "hasFormat just ttf", function() {

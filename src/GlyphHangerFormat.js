@@ -1,6 +1,6 @@
-function GlyphHangerFormat( formatsString ) {
+export default function GlyphHangerFormat( formatsString ) {
 	this.setFormats( formatsString || "woff2" );
-};
+}
 
 GlyphHangerFormat.prototype.setFormats = function( formatsString ) {
 	var lookup = {};
@@ -12,5 +12,3 @@ GlyphHangerFormat.prototype.setFormats = function( formatsString ) {
 GlyphHangerFormat.prototype.hasFormat = function( format ) {
 	return this.formats[ format ] === true;
 };
-
-module.exports = GlyphHangerFormat;

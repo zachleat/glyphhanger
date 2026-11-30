@@ -1,6 +1,10 @@
-var assert = require( "assert" );
-var path = require( "path" );
-const exec = require( "util" ).promisify( require( "child_process" ).exec );
+import { describe, it } from "vitest";
+import assert from "node:assert";
+import path from "node:path";
+import { promisify } from "node:util";
+import childProcess from "node:child_process";
+
+const exec = promisify( childProcess.exec );
 
 // cmd.js reads stdin, so close it the way execSync does.
 function run( cmd, options ) {
@@ -16,7 +20,7 @@ describe.concurrent( "CLI (pseudos)", function() {
 	itPuppeteer( "works with pseudo elements", async function () {
 
 		let { stdout: output } = await run(`node cmd.js test/pseudos/test.html --json`, {
-			cwd: path.resolve(__dirname, "..")
+			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		let json = JSON.parse(output.toString().trim());

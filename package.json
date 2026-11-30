@@ -4,7 +4,7 @@
   "description": "A tool to ease webfont subsetting.",
   "main": "src/GlyphHanger.js",
   "scripts": {
-    "test": "mocha"
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -39,6 +39,9 @@
     "shelljs": "^0.10.0"
   },
   "devDependencies": {
-    "mocha": "^11.8.0"
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "puppeteer@25.1.0": true
   }
 }

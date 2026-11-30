@@ -7,7 +7,6 @@ const itPuppeteer = process.env.CI ? it.skip : it;
 
 describe( "CLI (pseudos)", function() {
 	itPuppeteer( "works with pseudo elements", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/pseudos/test.html --json`, {
 			cwd: path.resolve(__dirname, "..")

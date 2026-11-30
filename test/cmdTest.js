@@ -1,14 +1,12 @@
 var assert = require( "assert" );
 var path = require( "path" );
 var childProcess = require( "child_process" );
-var fs = require( "fs" );
 
 // Puppeteer can’t launch Chrome on GitHub Actions.
 const itPuppeteer = process.env.CI ? it.skip : it;
 
 describe( "CLI (version, help)", function() {
 	it( "outputs version", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --version`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -18,7 +16,6 @@ describe( "CLI (version, help)", function() {
 	});
 
 	it( "outputs help with --help", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --help`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -27,7 +24,6 @@ describe( "CLI (version, help)", function() {
 	});
 
 	it( "outputs help (no arguments)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -38,7 +34,6 @@ describe( "CLI (version, help)", function() {
 
 describe( "CLI (urls)", function() {
 	itPuppeteer( "can use a single url", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/multiple/one.html`, {
 			cwd: path.resolve(__dirname, "..")
@@ -48,7 +43,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "can use multiple urls", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js test/multiple/one.html test/multiple/two.html`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -57,7 +51,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "can use spider", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js test/urls/root.html --spider`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -66,7 +59,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "can use spider with limit", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js test/urls/root.html --spider-limit=2`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -75,7 +67,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "works with emoji (on a local html file)", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/test-emoji.html`, {
 			cwd: path.resolve(__dirname, "..")
@@ -85,7 +76,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "works with emoji (on a local txt file)", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/test-emoji.txt`, {
 			cwd: path.resolve(__dirname, "..")
@@ -95,7 +85,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "outputs json per font-family (with --json)", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/json/families.html --json`, {
 			cwd: path.resolve(__dirname, "..")
@@ -111,7 +100,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "outputs json per font-family (with empty --family)", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/json/families.html --family`, {
 			cwd: path.resolve(__dirname, "..")
@@ -127,7 +115,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "outputs results for a single font-family", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/json/families.html --family='A Web Font'`, {
 			cwd: path.resolve(__dirname, "..")
@@ -137,7 +124,6 @@ describe( "CLI (urls)", function() {
 	});
 
 	itPuppeteer( "outputs results for two font-families", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/json/families.html --family='A Web Font, monospace'`, {
 			cwd: path.resolve(__dirname, "..")
@@ -149,7 +135,6 @@ describe( "CLI (urls)", function() {
 
 describe( "CLI (whitelist)", function() {
 	it( "--whitelist without other arguments (outputs range)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABCD`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -158,7 +143,6 @@ describe( "CLI (whitelist)", function() {
 	});
 
 	it( "--whitelist --string (outputs string)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABCD --string`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -167,7 +151,6 @@ describe( "CLI (whitelist)", function() {
 	});
 
 	it( "--US_ASCII (outputs code points)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --US_ASCII`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -176,7 +159,6 @@ describe( "CLI (whitelist)", function() {
 	});
 
 	it( "--whitelist --US_ASCII (outputs code points)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABCD --US_ASCII`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -185,7 +167,6 @@ describe( "CLI (whitelist)", function() {
 	});
 
 	it( "--whitelist='Unicode Range' --US_ASCII (outputs code points)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --whitelist="U+09" --US_ASCII`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -196,7 +177,6 @@ describe( "CLI (whitelist)", function() {
 
 describe( "CLI (css)", function() {
 	it( "--css --whitelist='Unicode Range'", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --whitelist="U+09" --css`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -207,7 +187,6 @@ describe( "CLI (css)", function() {
 	});
 
 	it( "--css --whitelist='String'", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`node cmd.js --whitelist="abcd" --css`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -218,7 +197,6 @@ describe( "CLI (css)", function() {
 	});
 
 	itPuppeteer( "single url --css", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/multiple/one.html --css`, {
 			cwd: path.resolve(__dirname, "..")
@@ -230,7 +208,6 @@ describe( "CLI (css)", function() {
 	});
 
 	itPuppeteer( "two font-families --css", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/json/families.html --family='A Web Font, monospace' --css`, {
 			cwd: path.resolve(__dirname, "..")
@@ -243,7 +220,6 @@ describe( "CLI (css)", function() {
 	});
 
 	itPuppeteer( "only returns visible text --onlyVisible", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/test-onlyVisible.html --onlyVisible`, {
 			cwd: path.resolve(__dirname, "..")
@@ -253,7 +229,6 @@ describe( "CLI (css)", function() {
 	});
 
 	itPuppeteer( "only returns text from elements matching --cssSelector", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/test-cssSelector.html --cssSelector="pre"`, {
 			cwd: path.resolve(__dirname, "..")
@@ -263,7 +238,6 @@ describe( "CLI (css)", function() {
 	});
 
 	itPuppeteer( "--onlyVisible overrides --cssSelector", function () {
-		this.timeout( 10000 );
 
 		let output = childProcess.execSync(`node cmd.js test/test-cssSelectorVisible.html --cssSelector="pre" --onlyVisible`, {
 			cwd: path.resolve(__dirname, "..")
@@ -273,7 +247,6 @@ describe( "CLI (css)", function() {
 	});
 
 	it( "System input and --jsdom", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`echo "<b>ih</b>" | node cmd.js --jsdom --string`, {
 			cwd: path.resolve(__dirname, "..")
 		});
@@ -282,7 +255,6 @@ describe( "CLI (css)", function() {
 	});
 
 	it( "System input and --jsdom (not HTML, gets transformed to HTML for JSDOM)", function () {
-		this.timeout( 10000 );
 		let output = childProcess.execSync(`echo "ih" | node cmd.js --jsdom --string`, {
 			cwd: path.resolve(__dirname, "..")
 		});

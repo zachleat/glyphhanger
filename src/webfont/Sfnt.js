@@ -206,3 +206,25 @@ export class ByteWriter {
 		return Buffer.concat(this.chunks);
 	}
 }
+
+// Returns variable font axes from fvar as { tag, min, default, max }, or an empty array.
+export function readVariationAxes( sfnt ) {
+	let fvar = readTables(sfnt).tables.find(table => table.tag === tag("fvar"))?.data;
+	if( !fvar ) {
+		return [];
+	}
+
+	let reader = new ByteReader(fvar);
+	reader.skip(4); // version
+	let axesOffset = reader.u16();
+	reader.skip(2); // reserved
+	let axisCount = reader.u16();
+	let axisSize = reader.u16();
+
+	return Array.from({ length: axisCount }, (_, j) => {
+		let axis = new ByteReader(fvar.subarray(axesOffset + j * axisSize));
+		let axisTag = axis.bytes(4).toString("latin1");
+		let [min, defaultValue, max] = [axis.u32(), axis.u32(), axis.u32()].map(value => (value | 0) / 65536);
+		return { tag: axisTag, min, default: defaultValue, max };
+	});
+}

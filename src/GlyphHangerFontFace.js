@@ -1,6 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import pkg from "../package.json" with { type: "json" };
+import { readVariationAxes, toSfnt } from "./webfont/WebFontWrapper.js";
+
+// Variable font axes that map to @font-face range descriptors.
+const AXIS_DESCRIPTORS = {
+	wght: axis => `font-weight: ${axis.min} ${axis.max}`,
+	wdth: axis => `font-stretch: ${axis.min}% ${axis.max}%`,
+};
 
 export default class GlyphHangerFontFace {
 	constructor() {
@@ -56,6 +63,12 @@ export default class GlyphHangerFontFace {
 		}
 		if(ttfPath && this.subset) {
 			content.push(`  src: ${this.getSrcDescriptor(ttfPath, outputDir || path.parse(ttfPath).dir)};`);
+
+			for( let axis of readVariationAxes( toSfnt( fs.readFileSync( ttfPath ) ) ) ) {
+				if( AXIS_DESCRIPTORS[axis.tag] ) {
+					content.push(`  ${AXIS_DESCRIPTORS[axis.tag](axis)};`);
+				}
+			}
 		}
 
 		if( this.unicodeRange && this.unicodeRange.trim() ) {

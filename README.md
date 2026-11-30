@@ -10,9 +10,9 @@ Available on [npm](https://www.npmjs.com/package/glyphhanger).
 npm install -g glyphhanger
 ```
 
-### Prerequisite: `pyftsubset`
+### Optional: `pyftsubset`
 
-See [https://github.com/fonttools/fonttools](https://github.com/fonttools/fonttools). You will need `python` too (use `brew install python` if necessary). 
+Subsetting works out of the box using [HarfBuzz](https://github.com/harfbuzz/harfbuzzjs) (WebAssembly). If [`pyftsubset`](https://github.com/fonttools/fonttools) is installed, glyphhanger uses it instead (use `--engine=harfbuzz` or `--engine=pyftsubset` to choose one). You will need `python` too (use `brew install python` if necessary).
 
 ```sh
 # Use Homebrew (you may also need `brotli` here)
@@ -69,7 +69,7 @@ Replaces `--verbose` in `v3.0.0`.
 
 Use `--subset="*.ttf"` to select some font files for subsetting. Note that you can also [subset yourself manually with `pyftsubset`](docs/manual-subset.md) (but glyphhanger is easier).
 
-_Note that the `NODE_DEBUG` output documented above will log the specific `pyftsubset` command that `glyphhanger` used. Read more [about `pyftsubset` defaults](https://github.com/filamentgroup/glyphhanger/issues/49)._
+_Note that the `NODE_DEBUG` output documented above will log the specific `pyftsubset` command that `glyphhanger` used (when using `pyftsubset`). Read more [about `pyftsubset` defaults](https://github.com/filamentgroup/glyphhanger/issues/49)._
 
 #### Just make optimized TTF/WOFF/WOFF2 files
 

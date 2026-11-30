@@ -256,9 +256,11 @@ export default class GlyphHanger {
 		out.push( "  --css" );
 		out.push( "       Output a @font-face block for the current data." );
 		out.push( "  --subset=*.ttf" );
-		out.push( "       Automatically subsets one or more font files using fonttools `pyftsubset`." );
+		out.push( "       Automatically subsets one or more font files using fonttools `pyftsubset` (or HarfBuzz if `pyftsubset` isn’t installed)." );
 		out.push( "  --formats=ttf,woff,woff2" );
-		out.push( "       woff2 requires brotli, installation instructions: https://github.com/filamentgroup/glyphhanger#installing-pyftsubset" );
+		out.push( "       Comma separated list of output formats for --subset." );
+		out.push( "  --engine=harfbuzz" );
+		out.push( "       Choose the subsetting engine: harfbuzz (WebAssembly) or pyftsubset (default: pyftsubset if installed, otherwise harfbuzz)." );
 		out.push( "" );
 		out.push( "  --spider" );
 		out.push( "       Gather local URLs from the main page and navigate those URLs." );

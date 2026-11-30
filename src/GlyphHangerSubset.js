@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { debuglog, styleText } from "node:util";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
+import { subsetWithHarfBuzz } from "./HarfBuzzSubset.js";
 
 const debug = debuglog("glyphhanger:subset");
 const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"];
@@ -25,6 +26,14 @@ export default class GlyphHangerSubset {
 		if( outputDir ) {
 			this.outputDirectory = outputDir;
 		}
+	}
+
+	// Without an engine, pyftsubset is used if installed and HarfBuzz otherwise.
+	setEngine( engine ) {
+		if( engine && engine !== "harfbuzz" && engine !== "pyftsubset" ) {
+			throw new Error( `Unknown --engine: ${engine} (use harfbuzz or pyftsubset)` );
+		}
+		this.engine = engine;
 	}
 
 	getOutputDirectory() {
@@ -120,17 +129,26 @@ export default class GlyphHangerSubset {
 			args.push( "--flavor=" + format );
 		}
 
-		debug("command: pyftsubset %o", args);
+		if( this.engine !== "harfbuzz" ) {
+			debug("command: pyftsubset %o", args);
 
-		let result = spawnSync( "pyftsubset", args, { stdio: "inherit" } );
-		if( result.error?.code === "ENOENT" ) {
-			console.log( "`pyftsubset` from fonttools is required for the --subset feature." );
-			process.exit(1);
+			let result = spawnSync( "pyftsubset", args, { stdio: "inherit" } );
+			if( result.error?.code === "ENOENT" ) {
+				if( this.engine === "pyftsubset" ) {
+					console.log( "`pyftsubset` from fonttools is required for --engine=pyftsubset." );
+					process.exit(1);
+				}
+				debug("`pyftsubset` not found, falling back to HarfBuzz");
+				this.engine = "harfbuzz";
+			} else if( result.status !== 0 ) {
+				console.log( "Error: pyftsubset command failed (pyftsubset " + args.join( " " ) + ")." );
+				process.exit(1);
+			}
 		}
 
-		if( result.status !== 0 ) {
-			console.log( "Error: pyftsubset command failed (pyftsubset " + args.join( " " ) + ")." );
-			process.exit(1);
+		if( this.engine === "harfbuzz" ) {
+			debug("HarfBuzz subset: %o", { inputFile, outputFullPath, format });
+			fs.writeFileSync( outputFullPath, subsetWithHarfBuzz( fs.readFileSync( inputFile ), unicodes, format ) );
 		}
 
 		if( !unicodes ) {

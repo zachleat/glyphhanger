@@ -40,4 +40,18 @@ describe( "CLI (subset)", function() {
 		assert.ok( fs.existsSync( cssPath ) );
 		fs.unlinkSync( cssPath );
 	});
+
+	it( "--subset --whitelist --engine=harfbuzz", function () {
+		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
+
+		childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf,woff,woff2 --engine=harfbuzz`, {
+			cwd: path.resolve(import.meta.dirname, "..")
+		});
+
+		for( let ext of ["ttf", "woff", "woff2"] ) {
+			var subsetPath = fontPath.split( ".ttf" ).join( `-subset.${ext}` );
+			assert.ok( fs.existsSync( subsetPath ) );
+			fs.unlinkSync( subsetPath );
+		}
+	});
 });

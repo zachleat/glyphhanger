@@ -3,6 +3,7 @@ import assert from "node:assert";
 import path from "node:path";
 import childProcess from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 
 // TODO glyphhanger --subset=*.ttf																(file format conversion)
 // DONE glyphhanger --subset=*.ttf --whitelist=ABCD								(reduce to whitelist characters)
@@ -53,5 +54,19 @@ describe( "CLI (subset)", function() {
 			assert.ok( fs.existsSync( subsetPath ) );
 			fs.unlinkSync( subsetPath );
 		}
+	});
+
+	it( "--subset with WOFF2 input --engine=harfbuzz", async function () {
+		let { toWoff2 } = await import("../src/webfont/WebFontWrapper.js");
+		let dir = fs.mkdtempSync(path.join(os.tmpdir(), "glyphhanger-test-"));
+		let fontPath = path.join(dir, "font.woff2");
+		fs.writeFileSync(fontPath, toWoff2(fs.readFileSync("test/fonts/sourcesanspro-regular.ttf")));
+
+		childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf --engine=harfbuzz`, {
+			cwd: path.resolve(import.meta.dirname, "..")
+		});
+
+		assert.ok( fs.existsSync( path.join(dir, "font-subset.ttf") ) );
+		fs.rmSync(dir, { recursive: true });
 	});
 });

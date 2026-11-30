@@ -4,9 +4,19 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import GlyphHangerSubset from "../src/GlyphHangerSubset.js";
 import { subsetWithHarfBuzz } from "../src/HarfBuzzSubset.js";
-import { toWoff, toWoff2 } from "../src/WebFontWrapper.js";
+import { fromWoff, fromWoff2, toWoff, toWoff2 } from "../src/webfont/WebFontWrapper.js";
 
 const FONT = fs.readFileSync("test/fonts/sourcesanspro-regular.ttf");
+
+function getTables( sfnt ) {
+	let tables = {};
+	for( let j = 0; j < sfnt.readUInt16BE(4); j++ ) {
+		let record = 12 + j * 16;
+		let offset = sfnt.readUInt32BE(record + 8);
+		tables[sfnt.toString("latin1", record, record + 4)] = sfnt.subarray(offset, offset + sfnt.readUInt32BE(record + 12));
+	}
+	return tables;
+}
 
 describe( "GlyphHangerSubset", function() {
 	it( "getFilenameFromTTFPath", function() {
@@ -19,6 +29,13 @@ describe( "GlyphHangerSubset", function() {
 	it( "getFilenames (no formats set)", function() {
 		var subset = new GlyphHangerSubset();
 		assert.deepEqual( subset.getFilenames("roboto.ttf"), ["roboto-subset.woff2"] );
+	});
+
+	it( "getFilenameFromTTFPath (WOFF input)", function() {
+		var subset = new GlyphHangerSubset();
+		assert.equal( subset.getFilenameFromTTFPath("roboto.woff"), "roboto-subset.ttf" );
+		assert.equal( subset.getFilenameFromTTFPath("roboto.woff2"), "roboto-subset.ttf" );
+		assert.equal( subset.getFilenameFromTTFPath("roboto.otf"), "roboto-subset.otf" );
 	});
 
 	it( "getFilenames (woff, woff2)", function() {
@@ -104,5 +121,19 @@ describe( "GlyphHangerSubset", function() {
 		let maxpRecord = [...Array(numTables).keys()].map(j => 12 + j * 16).find(record => ttf.toString("latin1", record, record + 4) === "maxp");
 		let glyfOffset = entries.slice(0, tags.indexOf("glyf")).reduce((sum, entry) => sum + entry.storedLength, 0);
 		assert.equal( decompressed.readUInt16BE(glyfOffset + 4), ttf.readUInt16BE(ttf.readUInt32BE(maxpRecord + 8) + 4) );
+	});
+
+	it( "fromWoff", function() {
+		assert.deepEqual( getTables( fromWoff( toWoff( FONT ) ) ), getTables( FONT ) );
+	});
+
+	it( "fromWoff2", function() {
+		let decoded = fromWoff2( toWoff2( FONT ) );
+		let { glyf, loca, head, ...tables } = getTables( decoded );
+		let { glyf: _glyf, loca: _loca, head: _head, ...original } = getTables( FONT );
+		assert.deepEqual( tables, original );
+
+		// Decoding is stable once glyf is in the decoder’s own encoding.
+		assert.deepEqual( getTables( fromWoff2( toWoff2( decoded ) ) ), getTables( decoded ) );
 	});
 });

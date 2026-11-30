@@ -34,7 +34,8 @@
     "puppeteer": "^25.19.0"
   },
   "devDependencies": {
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wawoff2": "^2.0.1"
   },
   "allowScripts": {
     "puppeteer": true

@@ -5,7 +5,7 @@ import path from "node:path";
 import { debuglog, styleText } from "node:util";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 import { subsetWithHarfBuzz } from "./HarfBuzzSubset.js";
-import { toWoff, toWoff2 } from "./WebFontWrapper.js";
+import { toSfnt, toWoff, toWoff2 } from "./webfont/WebFontWrapper.js";
 
 const debug = debuglog("glyphhanger:subset");
 const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"];
@@ -98,7 +98,9 @@ export default class GlyphHangerSubset {
 
 	getFilenameFromTTFPath( ttfPath, format ) {
 		var fontPath = path.parse( ttfPath );
-		var outputFilename = fontPath.name + "-subset" + ( format ? "." + format : fontPath.ext );
+		// Subsetting a WOFF/WOFF2 input to the ttf format writes uncompressed font data.
+		var ext = format ? "." + format : ( [".woff", ".woff2"].includes( fontPath.ext.toLowerCase() ) ? ".ttf" : fontPath.ext );
+		var outputFilename = fontPath.name + "-subset" + ext;
 		return outputFilename;
 	}
 
@@ -115,10 +117,19 @@ export default class GlyphHangerSubset {
 
 	// Both engines output a subset TTF/OTF once per font; WOFF/WOFF2 are wrapped in JavaScript so the formats match.
 	subsetFont( inputFile, unicodes ) {
+		let input = fs.readFileSync( inputFile );
+		let font = toSfnt( input );
+
 		if( this.engine !== "harfbuzz" ) {
 			let tmpDir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-" ) );
-			let outputFile = path.join( tmpDir, path.basename( inputFile ) );
-			let args = [ inputFile, "--output-file=" + outputFile, "--unicodes=" + unicodes, "--layout-features=*" ];
+			let outputFile = path.join( tmpDir, "output.ttf" );
+			let inputPath = inputFile;
+			// pyftsubset gets decoded WOFF/WOFF2 input so it doesn’t need Python brotli.
+			if( font !== input ) {
+				inputPath = path.join( tmpDir, "input.ttf" );
+				fs.writeFileSync( inputPath, font );
+			}
+			let args = [ inputPath, "--output-file=" + outputFile, "--unicodes=" + unicodes, "--layout-features=*" ];
 
 			try {
 				debug("command: pyftsubset %o", args);
@@ -135,6 +146,7 @@ export default class GlyphHangerSubset {
 					console.log( "Error: pyftsubset command failed (pyftsubset " + args.join( " " ) + ")." );
 					process.exit(1);
 				} else {
+					this.engine = "pyftsubset";
 					return fs.readFileSync( outputFile );
 				}
 			} finally {
@@ -143,7 +155,7 @@ export default class GlyphHangerSubset {
 		}
 
 		debug("HarfBuzz subset: %o", inputFile);
-		return subsetWithHarfBuzz( fs.readFileSync( inputFile ), unicodes );
+		return subsetWithHarfBuzz( font, unicodes );
 	}
 
 	writeFont( inputFile, sfnt, unicodes, format ) {
@@ -163,6 +175,6 @@ export default class GlyphHangerSubset {
 			console.log( styleText("yellow", "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
 		}
 		var inputStat = fs.statSync( inputFile );
-		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputStat.size ) ) + ", now " + styleText("green", formatFileSize( output.length ) ) + ")" );
+		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputStat.size ) ) + ", now " + styleText("green", formatFileSize( output.length ) ) + ") using " + this.engine );
 	}
 }

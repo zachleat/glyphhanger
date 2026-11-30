@@ -1,12 +1,5 @@
-(function( root, factory ) {
-		if( typeof exports === "object" && typeof exports.nodeName !== "string" ) {
-			// CommonJS
-			module.exports = factory( require( "characterset" ) );
-		} else {
-			// Browser
-			root.GlyphHanger = factory( root.CharacterSet );
-		}
-}( this, function( CharacterSet ) {
+// Takes CharacterSet as an argument because browser pages can't resolve the bare "characterset" import.
+export default function createGlyphHanger( CharacterSet ) {
 
 	var GH = function() {
 		this.globalSet = new CharacterSet();
@@ -227,4 +220,4 @@
 	};
 
 	return GH;
-}));
+}

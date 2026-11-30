@@ -5,28 +5,29 @@ import { fileURLToPath } from "node:url";
 import jsdom from "jsdom";
 import puppeteer from "puppeteer";
 import { createDebug } from "obug";
+import CharacterSet from "characterset";
 import WebServer from "./WebServer.js";
+import createGlyphHanger from "./glyphhanger-script.js";
 
 const { JSDOM } = jsdom;
 const debugNodes = createDebug("glyphhanger:nodes");
-const CHARACTERSET_PATH = fileURLToPath(import.meta.resolve("characterset"));
-const GLYPHHANGER_SCRIPT_PATH = path.resolve(import.meta.dirname, "glyphhanger-script.cjs");
+const GlyphHanger = createGlyphHanger(CharacterSet);
+const windowLoaded = new WeakMap();
 
-class EnvironmentScripts {
-	constructor() {
-		this.charactersetPath = CHARACTERSET_PATH;
-		this.glyphhangerPath = GLYPHHANGER_SCRIPT_PATH;
-	}
+async function toModuleDataUrl(filePath) {
+	let source = await fsp.readFile(filePath);
+	return `data:text/javascript;base64,${source.toString("base64")}`;
+}
 
-	async read() {
-		this.characterset = await fsp.readFile(this.charactersetPath, "utf8");
-		this.glyphhanger = await fsp.readFile(this.glyphhangerPath, "utf8");
+function addClassName(document, className) {
+	if(className) {
+		document.documentElement.classList.add(className);
+		document.body?.classList.add(className);
 	}
 }
 
 class JSDOMEnvironment {
 	constructor() {
-		this.scripts = new EnvironmentScripts();
 		this.virtualConsole = new jsdom.VirtualConsole();
 		this.virtualConsole.forwardTo(console, { jsdomErrors: ["css-parsing", "resource-loading", "unhandled-exception"]});
 	}
@@ -45,6 +46,11 @@ class JSDOMEnvironment {
 			url: "http://localhost/",
 
 			virtualConsole: this.virtualConsole,
+
+			// jsdom fires `load` after `readyState` is already "complete", so listen before parsing.
+			beforeParse(window) {
+				windowLoaded.set(window, new Promise(resolve => window.addEventListener("load", resolve, { once: true })));
+			},
 		};
 
 		if( standardInput ) {
@@ -70,36 +76,18 @@ class JSDOMEnvironment {
 	}
 
 	async getResults(page, options) {
-		await this.scripts.read();
+		let { window } = page;
 
-		let window = page.window;
-		let prom = new Promise((resolve, reject) => {
-			window.glyphhangerFinish = function(results) {
-				resolve(results);
-			};
-		});
+		// Let `load` handlers add their content first.
+		await windowLoaded.get(window);
 
-		let script = window.document.createElement("script");
-		let injectionString = `${this.scripts.characterset}
-${this.scripts.glyphhanger}
-let opts = ${JSON.stringify(options)};
-if(opts.className && opts.className !== "undefined") {
-	// add to both the documentElement and document.body because why not
-	document.documentElement.className += " " + opts.className;
+		addClassName(window.document, options.className);
 
-	if( "body" in document ) {
-		document.body.className += " " + opts.className;
-	}
-}
+		let hanger = new GlyphHanger();
+		hanger.setEnv(window);
+		hanger.init( window.document.body, options );
 
-var hanger = new GlyphHanger();
-hanger.init( document.body, opts );
-window.glyphhangerFinish(hanger.toJSON());
-`;
-		script.innerHTML = injectionString;
-		window.document.body.appendChild(script);
-
-		return prom;
+		return hanger.toJSON();
 	}
 
 	async close() {
@@ -141,13 +129,15 @@ class PuppeteerEnvironment {
 				debugNodes("(headless browser console): %o", msg.text());
 			});
 
-			await page.addScriptTag({
-				path: CHARACTERSET_PATH
-			});
+			let charactersetUrl = await toModuleDataUrl(fileURLToPath(import.meta.resolve("characterset")));
+			let glyphhangerUrl = await toModuleDataUrl(path.resolve(import.meta.dirname, "glyphhanger-script.js"));
 
-			await page.addScriptTag({
-				path: GLYPHHANGER_SCRIPT_PATH
-			});
+			// A string, not a function, so test transforms can't rewrite the browser-side `import()`.
+			await page.evaluate(`(async () => {
+				let { default: CharacterSet } = await import(${JSON.stringify(charactersetUrl)});
+				let { default: createGlyphHanger } = await import(${JSON.stringify(glyphhangerUrl)});
+				window.GlyphHanger = createGlyphHanger(CharacterSet);
+			})()`);
 
 			return page;
 		} catch(e) {
@@ -162,13 +152,9 @@ class PuppeteerEnvironment {
 		// }));
 
 		return page.evaluate( function(opts) {
-			if(opts.className && opts.className !== "undefined") {
-				// add to both the documentElement and document.body because why not
-				document.documentElement.className += " " + opts.className;
-
-				if( "body" in document ) {
-					document.body.className += " " + opts.className;
-				}
+			if(opts.className) {
+				document.documentElement.classList.add(opts.className);
+				document.body?.classList.add(opts.className);
 			}
 
 			var hanger = new GlyphHanger();

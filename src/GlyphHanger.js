@@ -1,11 +1,10 @@
-import { styleText } from "node:util";
+import { debuglog, styleText } from "node:util";
 import CharacterSet from "characterset";
-import { createDebug } from "obug";
 import WebServer from "./WebServer.js";
 import GlyphHangerWhitelist from "./GlyphHangerWhitelist.js";
 import GlyphHangerEnvironment from "./GlyphHangerEnvironment.js";
 
-const debug = createDebug("glyphhanger");
+const debug = debuglog("glyphhanger");
 
 export default class GlyphHanger {
 	constructor() {

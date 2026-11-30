@@ -1,9 +1,9 @@
 import SpiderPig from "./SpiderPig.js";
-import { createDebug } from "obug";
+import { debuglog } from "node:util";
 import WebServer from "./WebServer.js";
 
-const debug = createDebug("glyphhanger");
-const debugSpiderPig = createDebug("glyphhanger:spiderpig");
+const debug = debuglog("glyphhanger");
+const debugSpiderPig = debuglog("glyphhanger:spiderpig");
 
 export default class MultipleSpiderPig {
 	constructor() {

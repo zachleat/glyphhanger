@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-import { parseArgs, styleText } from "node:util";
+import { debuglog, parseArgs, styleText } from "node:util";
 import { text } from "node:stream/consumers";
-import { createDebug } from "obug";
 import GlyphHanger from "./src/GlyphHanger.js";
 import GlyphHangerWhitelist from "./src/GlyphHangerWhitelist.js";
 import GlyphHangerSubset from "./src/GlyphHangerSubset.js";
@@ -27,7 +26,7 @@ const { values, positionals } = parseArgs({
 	},
 });
 const argv = { ...values, _: positionals };
-const debug = createDebug( "glyphhanger:cli" );
+const debug = debuglog( "glyphhanger:cli" );
 
 var whitelist = new GlyphHangerWhitelist( argv.w || argv.whitelist, {
 	US_ASCII: argv.US_ASCII,

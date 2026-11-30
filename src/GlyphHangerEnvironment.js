@@ -1,16 +1,15 @@
-import { styleText } from "node:util";
+import { debuglog, styleText } from "node:util";
 import path from "node:path";
 import fsp from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import jsdom from "jsdom";
 import puppeteer from "puppeteer";
-import { createDebug } from "obug";
 import CharacterSet from "characterset";
 import WebServer from "./WebServer.js";
 import createGlyphHanger from "./glyphhanger-script.js";
 
 const { JSDOM } = jsdom;
-const debugNodes = createDebug("glyphhanger:nodes");
+const debugNodes = debuglog("glyphhanger:nodes");
 const GlyphHanger = createGlyphHanger(CharacterSet);
 const windowLoaded = new WeakMap();
 

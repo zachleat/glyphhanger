@@ -1,11 +1,10 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { styleText } from "node:util";
-import { createDebug } from "obug";
+import { debuglog, styleText } from "node:util";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 
-const debug = createDebug("glyphhanger:subset");
+const debug = debuglog("glyphhanger:subset");
 const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"];
 
 function formatFileSize(bytes) {

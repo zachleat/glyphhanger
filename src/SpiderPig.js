@@ -1,7 +1,7 @@
 import puppeteer from "puppeteer";
-import { createDebug } from "obug";
+import { debuglog } from "node:util";
 
-const debug = createDebug("glyphhanger:spiderpig");
+const debug = debuglog("glyphhanger:spiderpig");
 
 export default class SpiderPig {
 	constructor() {

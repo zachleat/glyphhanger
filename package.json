@@ -26,7 +26,6 @@
   "dependencies": {
     "characterset": "^2.0.0",
     "jsdom": "^31.0.1",
-    "obug": "^3.0.0",
     "puppeteer": "^25.19.0"
   },
   "devDependencies": {

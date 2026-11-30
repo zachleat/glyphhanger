@@ -1,9 +1,9 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { createDebug } from "obug";
+import { debuglog } from "node:util";
 
-const debug = createDebug("glyphhanger:webserver");
+const debug = debuglog("glyphhanger:webserver");
 
 const SITE_PATH = path.resolve(process.cwd(), ".");
 const CONTENT_TYPES = {

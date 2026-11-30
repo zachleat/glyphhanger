@@ -4,7 +4,6 @@ import fsp from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import jsdom from "jsdom";
 import puppeteer from "puppeteer";
-import getStdin from "get-stdin";
 import { createDebug } from "obug";
 import WebServer from "./WebServer.js";
 

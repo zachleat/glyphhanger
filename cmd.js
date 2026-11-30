@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import kleur from "kleur";
-import getStdin from "get-stdin";
+import { text } from "node:stream/consumers";
 import { createDebug } from "obug";
 import GlyphHanger from "./src/GlyphHanger.js";
 import GlyphHangerWhitelist from "./src/GlyphHangerWhitelist.js";
@@ -92,7 +92,8 @@ if( argv.subset ) {
 // glyphhanger --subset=*.ttf --output=dist/								(change the output directory for subset files)
 
 (async function() {
-	let standardInput = (await getStdin()).trim();
+	// An interactive terminal never sends EOF, so skip reading it.
+	let standardInput = (process.stdin.isTTY ? "" : await text(process.stdin)).trim();
 	gh.setStandardInput(standardInput);
 
 	if( argv.version ) {

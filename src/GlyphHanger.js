@@ -266,6 +266,8 @@ export default class GlyphHanger {
 		out.push( "       Maximum number of URLs gathered from the spider (default: 10, use 0 to ignore)." );
 		out.push( "  --timeout" );
 		out.push( "       Maximum navigation time for a single URL." );
+		out.push( "  --port=8093" );
+		out.push( "       First port to try for the local web server; the next ones are tried if it is in use." );
 		out.push( "  --onlyVisible" );
 		out.push( "       Only process text that is actually visible." );
 		console.log( out.join( "\n" ) );

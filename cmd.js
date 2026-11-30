@@ -6,6 +6,7 @@ import GlyphHangerWhitelist from "./src/GlyphHangerWhitelist.js";
 import GlyphHangerSubset from "./src/GlyphHangerSubset.js";
 import GlyphHangerFontFace from "./src/GlyphHangerFontFace.js";
 import MultipleSpiderPigs from "./src/MultipleUrlSpiderPig.js";
+import WebServer from "./src/WebServer.js";
 import pkg from "./package.json" with { type: "json" };
 
 const { values, positionals } = parseArgs({
@@ -20,6 +21,7 @@ const { values, positionals } = parseArgs({
 		classname: { type: "string" },
 		cssSelector: { type: "string" },
 		timeout: { type: "string" },
+		port: { type: "string" },
 		// Boolean so a bare flag is `true`; non-strict mode still accepts `--family=Lato`.
 		family: { type: "boolean" },
 		"spider-limit": { type: "boolean" },
@@ -41,6 +43,9 @@ gh.setJson( argv.json );
 gh.setClassName( argv.classname );
 gh.setFamilies( argv.family );
 gh.setTimeout( argv.timeout && Number( argv.timeout ) );
+if( argv.port ) {
+	WebServer.setStartPort( Number( argv.port ) );
+}
 gh.setVisibilityCheck( argv.onlyVisible );
 gh.setCSSSelector( argv.cssSelector );
 if( argv.jsdom ) {

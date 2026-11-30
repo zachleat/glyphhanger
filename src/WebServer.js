@@ -60,9 +60,9 @@ async function serveFile(req, res) {
 	}
 }
 const SERVER_PORT_POOL_SIZE = parseInt(process.env.GLYPHHANGER_PORT_POOL_SIZE, 10) || 10;
-const SERVER_PORTS = Array.from({ length: SERVER_PORT_POOL_SIZE }, (_, j) => 8093 + j);
 
-let activePort = SERVER_PORTS[0];
+let startPort = 8093;
+let activePort = startPort;
 
 export default class WebServer {
 	static isValidUrl(url) {
@@ -95,8 +95,17 @@ export default class WebServer {
 		});
 	}
 
+	static setStartPort(port) {
+		if(!Number.isInteger(port) || port < 1 || port > 65535) {
+			throw new Error(`Invalid port: ${port}`);
+		}
+		startPort = port;
+		activePort = port;
+	}
+
 	static async getStaticServer() {
-		for(let port of SERVER_PORTS) {
+		let ports = Array.from({ length: SERVER_PORT_POOL_SIZE }, (_, j) => startPort + j).filter(port => port <= 65535);
+		for(let port of ports) {
 			try {
 				let server = await WebServer.listen(port);
 				activePort = port;
@@ -108,7 +117,7 @@ export default class WebServer {
 				debug(`Port ${port} in use, trying the next one.`);
 			}
 		}
-		throw new Error(`No open port available for the web server (tried ${SERVER_PORTS.join(", ")}).`);
+		throw new Error(`No open port available for the web server (tried ${ports.join(", ")}).`);
 	}
 
 	static close(server) {

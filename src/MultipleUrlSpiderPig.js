@@ -1,5 +1,5 @@
-import SpiderPig from "@zachleat/spider-pig";
-import createDebug from "debug";
+import SpiderPig from "./SpiderPig.js";
+import { createDebug } from "obug";
 import WebServer from "./WebServer.js";
 
 const debug = createDebug("glyphhanger");

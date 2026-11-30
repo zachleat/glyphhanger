@@ -1,7 +1,7 @@
 import connect from "connect";
 import serveStatic from "serve-static";
 import path from "node:path";
-import createDebug from "debug";
+import { createDebug } from "obug";
 
 const debug = createDebug("glyphhanger:webserver");
 

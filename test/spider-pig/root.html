@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title></title>
+	</head>
+	<body>
+		<a href="test.html">Test</a><!-- match -->
+		<a href="test2.html">Test</a><!-- match -->
+		<a href="test2.html">Duplicate Test</a><!-- do not match -->
+		<a href="root.html">URL to self</a><!-- match -->
+		<a href="mailto:test@example.com">Email link</a><!-- do not match -->
+		<a href="http://www.google.com/">External</a><!-- do not match -->
+	</body>
+</html>

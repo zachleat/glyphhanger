@@ -5,7 +5,7 @@ import { filesize } from "filesize";
 import path from "node:path";
 import kleur from "kleur";
 import { globSync } from "glob";
-import createDebug from "debug";
+import { createDebug } from "obug";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 
 const debug = createDebug("glyphhanger:subset");

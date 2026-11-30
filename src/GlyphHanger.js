@@ -1,6 +1,6 @@
 import kleur from "kleur";
 import CharacterSet from "characterset";
-import createDebug from "debug";
+import { createDebug } from "obug";
 import WebServer from "./WebServer.js";
 import GlyphHangerWhitelist from "./GlyphHangerWhitelist.js";
 import GlyphHangerEnvironment from "./GlyphHangerEnvironment.js";

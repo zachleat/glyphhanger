@@ -27,8 +27,7 @@
     "characterset": "^2.0.0",
     "jsdom": "^31.0.1",
     "obug": "^3.0.0",
-    "puppeteer": "^25.19.0",
-    "serve-static": "^2.2.1"
+    "puppeteer": "^25.19.0"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

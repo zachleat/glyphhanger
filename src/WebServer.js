@@ -1,11 +1,64 @@
 import http from "node:http";
-import serveStatic from "serve-static";
+import fs from "node:fs";
 import path from "node:path";
 import { createDebug } from "obug";
 
 const debug = createDebug("glyphhanger:webserver");
 
 const SITE_PATH = path.resolve(process.cwd(), ".");
+const CONTENT_TYPES = {
+	".html": "text/html; charset=utf-8",
+	".htm": "text/html; charset=utf-8",
+	".css": "text/css; charset=utf-8",
+	".js": "text/javascript; charset=utf-8",
+	".mjs": "text/javascript; charset=utf-8",
+	".json": "application/json; charset=utf-8",
+	".txt": "text/plain; charset=utf-8",
+	".xml": "application/xml",
+	".svg": "image/svg+xml",
+	".png": "image/png",
+	".jpg": "image/jpeg",
+	".jpeg": "image/jpeg",
+	".gif": "image/gif",
+	".webp": "image/webp",
+	".avif": "image/avif",
+	".ico": "image/x-icon",
+	".woff": "font/woff",
+	".woff2": "font/woff2",
+	".ttf": "font/ttf",
+	".otf": "font/otf",
+};
+
+async function serveFile(req, res) {
+	try {
+		let { pathname } = new URL(req.url, "http://localhost/");
+		let filePath = path.join(SITE_PATH, decodeURIComponent(pathname));
+		let relative = path.relative(SITE_PATH, filePath);
+		if(relative.startsWith("..") || path.isAbsolute(relative)) {
+			throw new Error(`Outside of ${SITE_PATH}: ${filePath}`);
+		}
+
+		let stat = await fs.promises.stat(filePath);
+		if(stat.isDirectory()) {
+			filePath = path.join(filePath, "index.html");
+			stat = await fs.promises.stat(filePath);
+		}
+
+		res.writeHead(200, {
+			"Content-Type": CONTENT_TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream",
+			"Content-Length": stat.size,
+		});
+
+		if(req.method === "HEAD") {
+			res.end();
+		} else {
+			fs.createReadStream(filePath).on("error", () => res.destroy()).pipe(res);
+		}
+	} catch(e) {
+		debug("Not found %o: %o", req.url, e.message);
+		res.writeHead(404).end();
+	}
+}
 const SERVER_PORT_POOL_SIZE = parseInt(process.env.GLYPHHANGER_PORT_POOL_SIZE, 10) || 10;
 const SERVER_PORTS = Array.from({ length: SERVER_PORT_POOL_SIZE }, (_, j) => 8093 + j);
 
@@ -33,15 +86,8 @@ export default class WebServer {
 	}
 
 	static listen(port) {
-		let serve = serveStatic(SITE_PATH);
-
 		return new Promise(function(resolve, reject) {
-			let server = http.createServer((req, res) => {
-				serve(req, res, error => {
-					res.statusCode = error?.status || (error ? 500 : 404);
-					res.end();
-				});
-			}).listen(port, function() {
+			let server = http.createServer(serveFile).listen(port, function() {
 				debug(`Web server started on ${port} for ${SITE_PATH}.`);
 				resolve(server);
 			});

@@ -1,10 +1,8 @@
 import shell from "shelljs";
-import parsePath from "parse-filepath";
 import fs from "node:fs";
 import { filesize } from "filesize";
 import path from "node:path";
 import kleur from "kleur";
-import { globSync } from "glob";
 import { createDebug } from "obug";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 
@@ -26,7 +24,7 @@ export default class GlyphHangerSubset {
 	}
 
 	setFontFilesGlob( ttfFilesGlob ) {
-		this.fontPaths = globSync( ttfFilesGlob );
+		this.fontPaths = fs.globSync( ttfFilesGlob );
 	}
 
 	setFontFiles( ttfFontFiles ) {
@@ -80,7 +78,7 @@ export default class GlyphHangerSubset {
 	}
 
 	getFilenameFromTTFPath( ttfPath, format ) {
-		var fontPath = parsePath( ttfPath );
+		var fontPath = path.parse( ttfPath );
 		var outputFilename = fontPath.name + "-subset" + ( format ? "." + format : fontPath.ext );
 		return outputFilename;
 	}
@@ -101,7 +99,7 @@ export default class GlyphHangerSubset {
 
 	subset( inputFile, unicodes, format ) {
 		var outputFilename = this.getFilenameFromTTFPath( inputFile, format );
-		var outputDir = this.outputDirectory || parsePath( inputFile ).dir;
+		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;
 		var outputFullPath = path.join( outputDir, outputFilename );
 		var cmd = [ "pyftsubset" ];
 		cmd.push( "\"" + inputFile + "\"" );

@@ -1,4 +1,3 @@
-import parsePath from "parse-filepath";
 import fs from "node:fs";
 import path from "node:path";
 import pkg from "../package.json" with { type: "json" };
@@ -56,7 +55,7 @@ export default class GlyphHangerFontFace {
 			content.push(`  font-family: ${family};`);
 		}
 		if(ttfPath && this.subset) {
-			content.push(`  src: ${this.getSrcDescriptor(ttfPath, outputDir || parsePath(ttfPath).dir)};`);
+			content.push(`  src: ${this.getSrcDescriptor(ttfPath, outputDir || path.parse(ttfPath).dir)};`);
 		}
 
 		if( this.unicodeRange && this.unicodeRange.trim() ) {
@@ -77,7 +76,7 @@ ${content.join("\n")}
 		let paths = this.subset.getPaths();
 		let outputDir = this.subset.getOutputDirectory();
 		for( let filePath of paths ) {
-			let parsed = parsePath(filePath);
+			let parsed = path.parse(filePath);
 			let dir = outputDir || parsed.dir;
 			let outputFile = path.join( dir, parsed.name + ".css" );
 			console.log("Writing CSS file:", outputFile);

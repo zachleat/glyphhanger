@@ -235,8 +235,6 @@ echo "this is a test" | glyphhanger --jsdom
 
 `npm test` will run the tests.
 
-Or, alternatively `npx mocha`.
-
 ## Enhancement Queue
 
 * [Top Voted Issues 👍](https://github.com/zachleat/glyphhanger/issues?q=label%3Aneeds-votes+sort%3Areactions-%2B1-desc)

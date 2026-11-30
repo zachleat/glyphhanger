@@ -158,6 +158,11 @@ export default class GlyphHangerSubset {
 		return subsetWithHarfBuzz( font, unicodes );
 	}
 
+	// Kept for v7.0.0 compatibility; subsets and writes a single format (ttf when format is omitted).
+	subset( inputFile, unicodes, format ) {
+		this.writeFont( inputFile, this.subsetFont( inputFile, unicodes ), unicodes, format ? format.toLowerCase() : "ttf" );
+	}
+
 	writeFont( inputFile, sfnt, unicodes, format ) {
 		var outputFilename = this.getFilenameFromTTFPath( inputFile, format === "ttf" ? undefined : format );
 		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;

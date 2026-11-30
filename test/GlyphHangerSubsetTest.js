@@ -1,6 +1,8 @@
 import { describe, it } from "vitest";
 import assert from "node:assert";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import zlib from "node:zlib";
 import GlyphHangerSubset from "../src/GlyphHangerSubset.js";
 import { subsetWithHarfBuzz } from "../src/HarfBuzzSubset.js";
@@ -135,5 +137,19 @@ describe( "GlyphHangerSubset", function() {
 
 		// Decoding is stable once glyf is in the decoder’s own encoding.
 		assert.deepEqual( getTables( fromWoff2( toWoff2( decoded ) ) ), getTables( decoded ) );
+	});
+
+	it( "subset (v7.0.0 compatibility)", function() {
+		let dir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-test-" ) );
+		let subset = new GlyphHangerSubset();
+		subset.setEngine( "harfbuzz" );
+		subset.setOutputDirectory( dir );
+
+		subset.subset( "test/fonts/sourcesanspro-regular.ttf", "U+41-43" );
+		subset.subset( "test/fonts/sourcesanspro-regular.ttf", "U+41-43", "WOFF2" );
+
+		assert.equal( fs.readFileSync( path.join( dir, "sourcesanspro-regular-subset.ttf" ) ).readUInt32BE(0), 0x00010000 );
+		assert.equal( fs.readFileSync( path.join( dir, "sourcesanspro-regular-subset.woff2" ) ).toString( "latin1", 0, 4 ), "wOF2" );
+		fs.rmSync( dir, { recursive: true } );
 	});
 });

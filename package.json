@@ -1,6 +1,6 @@
 {
   "name": "glyphhanger",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "A tool to ease webfont subsetting.",
   "type": "module",
   "main": "src/GlyphHanger.js",

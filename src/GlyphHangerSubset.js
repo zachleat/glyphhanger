@@ -1,12 +1,21 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { filesize } from "filesize";
 import path from "node:path";
 import { styleText } from "node:util";
 import { createDebug } from "obug";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 
 const debug = createDebug("glyphhanger:subset");
+const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"];
+
+function formatFileSize(bytes) {
+	let exponent = Math.min(Math.floor(Math.log10(Math.max(bytes, 1)) / 3), SIZE_UNITS.length - 1);
+	return new Intl.NumberFormat("en", {
+		style: "unit",
+		unit: SIZE_UNITS[exponent],
+		maximumFractionDigits: 2,
+	}).format(bytes / 1000 ** exponent);
+}
 
 export default class GlyphHangerSubset {
 	constructor() {
@@ -130,6 +139,6 @@ export default class GlyphHangerSubset {
 		}
 		var inputStat = fs.statSync( inputFile );
 		var outputStat = fs.statSync( outputFullPath );
-		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", filesize( inputStat.size ) ) + ", now " + styleText("green", filesize( outputStat.size ) ) + ")" );
+		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputStat.size ) ) + ", now " + styleText("green", formatFileSize( outputStat.size ) ) + ")" );
 	}
 }

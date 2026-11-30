@@ -25,7 +25,6 @@
   },
   "dependencies": {
     "characterset": "^2.0.0",
-    "connect": "^3.7.0",
     "filesize": "^11.0.35",
     "jsdom": "^31.0.1",
     "obug": "^3.0.0",

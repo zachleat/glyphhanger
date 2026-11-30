@@ -1,4 +1,4 @@
-import connect from "connect";
+import http from "node:http";
 import serveStatic from "serve-static";
 import path from "node:path";
 import { createDebug } from "obug";
@@ -33,8 +33,15 @@ export default class WebServer {
 	}
 
 	static listen(port) {
+		let serve = serveStatic(SITE_PATH);
+
 		return new Promise(function(resolve, reject) {
-			let server = connect().use(serveStatic(SITE_PATH)).listen(port, function() {
+			let server = http.createServer((req, res) => {
+				serve(req, res, error => {
+					res.statusCode = error?.status || (error ? 500 : 404);
+					res.end();
+				});
+			}).listen(port, function() {
 				debug(`Web server started on ${port} for ${SITE_PATH}.`);
 				resolve(server);
 			});

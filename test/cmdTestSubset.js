@@ -67,4 +67,21 @@ describe( "CLI (subset)", function() {
 		assert.ok( fs.existsSync( path.join(dir, "font-subset.ttf") ) );
 		fs.rmSync(dir, { recursive: true });
 	});
+
+	// Uses pyftsubset when installed, otherwise HarfBuzz.
+	it( "--subset variable font keeps axes", async function () {
+		let { fromWoff2 } = await import("../src/webfont/WebFontWrapper.js");
+		let dir = fs.mkdtempSync(path.join(os.tmpdir(), "glyphhanger-test-"));
+
+		childProcess.execSync(`node cmd.js --US_ASCII --subset=test/fonts/fredoka/Fredoka-Variable.ttf --formats=woff2 --output=${dir}`, {
+			cwd: path.resolve(import.meta.dirname, "..")
+		});
+
+		let sfnt = fromWoff2(fs.readFileSync(path.join(dir, "Fredoka-Variable-subset.woff2")));
+		let tags = Array.from({ length: sfnt.readUInt16BE(4) }, (_, j) => sfnt.toString("latin1", 12 + j * 16, 16 + j * 16));
+		for( let tag of ["fvar", "gvar", "HVAR", "STAT"] ) {
+			assert.ok( tags.includes(tag), `missing ${tag}` );
+		}
+		fs.rmSync(dir, { recursive: true });
+	});
 });

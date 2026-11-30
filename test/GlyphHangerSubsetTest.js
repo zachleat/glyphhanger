@@ -20,6 +20,16 @@ function getTables( sfnt ) {
 	return tables;
 }
 
+// Returns each fvar axis as [tag, min, default, max].
+function getAxes( sfnt ) {
+	let fvar = getTables( sfnt ).fvar;
+	let axesOffset = fvar.readUInt16BE(4);
+	return Array.from({ length: fvar.readUInt16BE(8) }, (_, j) => {
+		let record = axesOffset + j * fvar.readUInt16BE(10);
+		return [fvar.toString("latin1", record, record + 4), ...[4, 8, 12].map(offset => fvar.readInt32BE(record + offset) / 65536)];
+	});
+}
+
 describe( "GlyphHangerSubset", function() {
 	it( "getFilenameFromTTFPath", function() {
 		var subset = new GlyphHangerSubset();
@@ -151,5 +161,17 @@ describe( "GlyphHangerSubset", function() {
 		assert.equal( fs.readFileSync( path.join( dir, "sourcesanspro-regular-subset.ttf" ) ).readUInt32BE(0), 0x00010000 );
 		assert.equal( fs.readFileSync( path.join( dir, "sourcesanspro-regular-subset.woff2" ) ).toString( "latin1", 0, 4 ), "wOF2" );
 		fs.rmSync( dir, { recursive: true } );
+	});
+
+	it( "subsetWithHarfBuzz keeps variable font axes", function() {
+		let font = fs.readFileSync( "test/fonts/fredoka/Fredoka-Variable.ttf" );
+		let subset = subsetWithHarfBuzz( font, "U+20-7E" );
+		let tables = getTables( subset );
+
+		assert.deepEqual( getAxes( subset ), [["wght", 300, 300, 700], ["wdth", 75, 100, 125]] );
+		for( let tag of ["gvar", "HVAR", "STAT"] ) {
+			assert.ok( tables[tag], `missing ${tag}` );
+		}
+		assert.ok( subset.length < font.length );
 	});
 });

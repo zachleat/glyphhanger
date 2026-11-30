@@ -10,6 +10,7 @@ const FONTS = [
 	"test/fonts/sourcesanspro-regular.ttf",
 	"test/fonts/lato/LatoLatin-Regular.ttf",
 	"test/fonts/lato/LatoLatin-Italic.ttf",
+	"test/fonts/fredoka/Fredoka-Variable.ttf",
 ];
 
 function getTables( sfnt ) {

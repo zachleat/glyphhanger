@@ -2,7 +2,7 @@ import shell from "shelljs";
 import fs from "node:fs";
 import { filesize } from "filesize";
 import path from "node:path";
-import kleur from "kleur";
+import { styleText } from "node:util";
 import { createDebug } from "obug";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 
@@ -125,10 +125,10 @@ export default class GlyphHangerSubset {
 		}
 
 		if( !unicodes ) {
-			console.log( kleur.yellow( "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
+			console.log( styleText("yellow", "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
 		}
 		var inputStat = fs.statSync( inputFile );
 		var outputStat = fs.statSync( outputFullPath );
-		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + kleur.red( filesize( inputStat.size ) ) + ", now " + kleur.green( filesize( outputStat.size ) ) + ")" );
+		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", filesize( inputStat.size ) ) + ", now " + styleText("green", filesize( outputStat.size ) ) + ")" );
 	}
 }

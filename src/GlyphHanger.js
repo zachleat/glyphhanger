@@ -1,4 +1,4 @@
-import kleur from "kleur";
+import { styleText } from "node:util";
 import CharacterSet from "characterset";
 import { createDebug } from "obug";
 import WebServer from "./WebServer.js";
@@ -184,7 +184,7 @@ export default class GlyphHanger {
 		}
 
 		if( failCount ) {
-			console.log( kleur.red( `${failCount} of ${urls.length} urls failed.` ) );
+			console.log( styleText("red", `${failCount} of ${urls.length} urls failed.` ) );
 		}
 	}
 
@@ -236,7 +236,7 @@ export default class GlyphHanger {
 	outputHelp() {
 		var out = [];
 
-		out.push( kleur.red( "glyphhanger error: requires at least one URL or whitelist." ) );
+		out.push( styleText("red", "glyphhanger error: requires at least one URL or whitelist." ) );
 		out.push( "" );
 		out.push( "usage: glyphhanger ./test.html" );
 		out.push( "       glyphhanger http://example.com" );

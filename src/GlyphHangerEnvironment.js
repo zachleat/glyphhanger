@@ -1,4 +1,4 @@
-import kleur from "kleur";
+import { styleText } from "node:util";
 import path from "node:path";
 import fsp from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -49,7 +49,7 @@ class JSDOMEnvironment {
 
 		if( standardInput ) {
 			if( url ) {
-				console.log( kleur.yellow("A URL argument was passed but it was ignored. Using stdin instead.") );
+				console.log( styleText("yellow", "A URL argument was passed but it was ignored. Using stdin instead.") );
 			}
 			if(standardInput.charAt(0) !== "<") {
 				standardInput = `<!doctype html><html><title></title><body>${standardInput}</body></html>`;
@@ -134,7 +134,7 @@ class PuppeteerEnvironment {
 			let statusCode = response.status();
 
 			if ( statusCode !== 200 ) {
-				console.log(kleur.yellow(`Warning: ${url} had a non 200 HTTP status code: (${statusCode})`));
+				console.log(styleText("yellow", `Warning: ${url} had a non 200 HTTP status code: (${statusCode})`));
 			}
 
 			page.on("console", function(msg) {
@@ -151,7 +151,7 @@ class PuppeteerEnvironment {
 
 			return page;
 		} catch(e) {
-			console.log(kleur.red(`Error with ${url}:`), e);
+			console.log(styleText("red", `Error with ${url}:`), e);
 		}
 	}
 

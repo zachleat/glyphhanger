@@ -28,7 +28,6 @@
     "connect": "^3.7.0",
     "filesize": "^11.0.35",
     "jsdom": "^29.1.1",
-    "kleur": "^4.1.5",
     "obug": "^3.0.0",
     "puppeteer": "^25.19.0",
     "serve-static": "^2.2.1",

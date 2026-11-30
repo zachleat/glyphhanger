@@ -1,4 +1,4 @@
-const chalk = require( "chalk" );
+const kleur = require("kleur");
 const CharacterSet = require( "characterset" );
 const WebServer = require( "./WebServer" );
 const GlyphHangerWhitelist = require( "./GlyphHangerWhitelist" );
@@ -168,7 +168,7 @@ class GlyphHanger {
 		}
 
 		if( failCount ) {
-			console.log( chalk.red( `${failCount} of ${urls.length} urls failed.` ) );
+			console.log( kleur.red( `${failCount} of ${urls.length} urls failed.` ) );
 		}
 
 		await this.env.close();
@@ -227,7 +227,7 @@ class GlyphHanger {
 	outputHelp() {
 		var out = [];
 
-		out.push( chalk.red( "glyphhanger error: requires at least one URL or whitelist." ) );
+		out.push( kleur.red( "glyphhanger error: requires at least one URL or whitelist." ) );
 		out.push( "" );
 		out.push( "usage: glyphhanger ./test.html" );
 		out.push( "       glyphhanger http://example.com" );

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 const argv = require( "minimist" )( process.argv.slice(2) );
-const chalk = require("chalk");
+const kleur = require("kleur");
 const getStdin = require("get-stdin");
 const GlyphHanger = require( "./src/GlyphHanger" );
 const GlyphHangerWhitelist = require( "./src/GlyphHangerWhitelist" );
@@ -96,7 +96,7 @@ if( argv.subset ) {
 				await gh.fetchUrls( argv._ );
 			}
 		} catch(e) {
-			console.log(chalk.red("GlyphHanger Fetch Error: "), e);
+			console.log(kleur.red("GlyphHanger Fetch Error: "), e);
 			process.exitCode = 1;
 		}
 
@@ -105,7 +105,7 @@ if( argv.subset ) {
 			fontface.setUnicodeRange( gh.getUnicodeRange() );
 			fontface.writeCSSFiles();
 		} catch(e) {
-			console.log(chalk.red("GlyphHangerFontFace Error: "), e);
+			console.log(kleur.red("GlyphHangerFontFace Error: "), e);
 			process.exitCode = 1;
 		}
 
@@ -114,14 +114,14 @@ if( argv.subset ) {
 				subset.subsetAll( gh.getUnicodeRange() );
 			}
 		} catch(e) {
-			console.log(chalk.red("GlyphHangerSubset Error: "), e);
+			console.log(kleur.red("GlyphHangerSubset Error: "), e);
 			process.exitCode = 1;
 		}
 
 		try {
 			fontface.output();
 		} catch(e) {
-			console.log(chalk.red("GlyphHangerFontFace Error: "), e);
+			console.log(kleur.red("GlyphHangerFontFace Error: "), e);
 			process.exitCode = 1;
 		}
 	} else { // not using URLs
@@ -133,7 +133,7 @@ if( argv.subset ) {
 				subset.subsetAll( !whitelist.isEmpty() ? whitelist.getWhitelistAsUnicodes() : whitelist.getUniversalRangeAsUnicodes() );
 			} catch(e) {
 				process.exitCode = 1;
-				console.log(chalk.red("GlyphHangerSubset Error: "), e);
+				console.log(kleur.red("GlyphHangerSubset Error: "), e);
 			}
 
 			try {
@@ -144,7 +144,7 @@ if( argv.subset ) {
 				fontface.output();
 			} catch(e) {
 				process.exitCode = 1;
-				console.log(chalk.red("GlyphHangerFontFace Error: "), e);
+				console.log(kleur.red("GlyphHangerFontFace Error: "), e);
 			}
 		} else if( !whitelist.isEmpty() ) {
 			// not subsetting, just output the code points (can convert whitelist string to code points)
@@ -156,7 +156,7 @@ if( argv.subset ) {
 				fontface.output();
 			} catch(e) {
 				process.exitCode = 1;
-				console.log(chalk.red("GlyphHangerFontFace Error: "), e);
+				console.log(kleur.red("GlyphHangerFontFace Error: "), e);
 			}
 		} else {
 			gh.outputHelp();

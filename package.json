@@ -25,20 +25,20 @@
   },
   "dependencies": {
     "@zachleat/spider-pig": "^4.0.0",
-    "chalk": "^4.1.2",
     "characterset": "^1.3.0",
     "connect": "^3.7.0",
     "debug": "^4.4.3",
-    "filesize": "^11.0.17",
+    "filesize": "^11.0.35",
     "get-stdin": "^8.0.0",
-    "glob": "^13.0.6",
+    "glob": "^13.0.7",
     "jsdom": "^29.1.1",
+    "kleur": "^4.1.5",
     "minimist": "^1.2.8",
     "parse-filepath": "^1.0.2",
     "serve-static": "^2.2.1",
     "shelljs": "^0.10.0"
   },
   "devDependencies": {
-    "mocha": "^11.7.6"
+    "mocha": "^11.8.0"
   }
 }

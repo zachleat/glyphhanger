@@ -3,7 +3,7 @@ const parsePath = require( "parse-filepath" );
 const fs = require( "fs" );
 const { filesize } = require( "filesize" );
 const path = require( "path" );
-const chalk = require( "chalk" );
+const kleur = require("kleur");
 const glob = require( "glob" );
 const GlyphHangerFormat = require("./GlyphHangerFormat");
 const debug = require("debug")("glyphhanger:subset");
@@ -125,11 +125,11 @@ class GlyphHangerSubset {
 		}
 
 		if( !unicodes ) {
-			console.log( chalk.yellow( "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
+			console.log( kleur.yellow( "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
 		}
 		var inputStat = fs.statSync( inputFile );
 		var outputStat = fs.statSync( outputFullPath );
-		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + chalk.red( filesize( inputStat.size ) ) + ", now " + chalk.green( filesize( outputStat.size ) ) + ")" );
+		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + kleur.red( filesize( inputStat.size ) ) + ", now " + kleur.green( filesize( outputStat.size ) ) + ")" );
 	}
 }
 

@@ -1,11 +1,11 @@
 {
   "name": "glyphhanger",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "A tool to ease webfont subsetting.",
   "type": "module",
   "main": "src/GlyphHanger.js",
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    "node": "^22.22.2"
   },
   "scripts": {
     "test": "vitest run"

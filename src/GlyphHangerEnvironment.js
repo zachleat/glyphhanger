@@ -53,9 +53,6 @@ class JSDOMEnvironment {
 		};
 
 		if( standardInput ) {
-			if( url ) {
-				console.log( styleText("yellow", "A URL argument was passed but it was ignored. Using stdin instead.") );
-			}
 			if(standardInput.charAt(0) !== "<") {
 				standardInput = `<!doctype html><html><title></title><body>${standardInput}</body></html>`;
 			}

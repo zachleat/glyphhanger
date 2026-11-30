@@ -95,8 +95,15 @@ if( argv.subset ) {
 // glyphhanger --subset=*.ttf --output=dist/								(change the output directory for subset files)
 
 (async function() {
-	// An interactive terminal never sends EOF, so skip reading it.
-	let standardInput = (process.stdin.isTTY ? "" : await text(process.stdin)).trim();
+	// Only --jsdom without URLs reads stdin, since an open pipe or terminal may never send EOF.
+	let standardInput = "";
+	if( argv.jsdom && !argv._.length && !process.stdin.isTTY ) {
+		let hint = setTimeout(() => {
+			console.error( "glyphhanger --jsdom: waiting for HTML on standard input (pipe some in, or pass a URL)" );
+		}, 1000);
+		standardInput = (await text(process.stdin)).trim();
+		clearTimeout(hint);
+	}
 	gh.setStandardInput(standardInput);
 
 	if( argv.version ) {

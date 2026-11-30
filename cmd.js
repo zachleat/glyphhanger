@@ -2,7 +2,7 @@
 import { debuglog, parseArgs, styleText } from "node:util";
 import { text } from "node:stream/consumers";
 import GlyphHanger from "./src/GlyphHanger.js";
-import GlyphHangerWhitelist from "./src/GlyphHangerWhitelist.js";
+import GlyphHangerAllowlist from "./src/GlyphHangerAllowlist.js";
 import GlyphHangerSubset from "./src/GlyphHangerSubset.js";
 import GlyphHangerFontFace from "./src/GlyphHangerFontFace.js";
 import MultipleSpiderPigs from "./src/MultipleUrlSpiderPig.js";
@@ -10,7 +10,7 @@ import WebServer from "./src/WebServer.js";
 import pkg from "./package.json" with { type: "json" };
 
 // Like minimist, `--name value` uses the next argument as the value unless it's another flag.
-const VALUE_OPTIONS = new Set(["--whitelist", "--subset", "--formats", "--output", "--classname", "--cssSelector", "--timeout", "--port", "--family", "--spider-limit", "--engine", "--axes"]);
+const VALUE_OPTIONS = new Set(["--allowlist", "--whitelist", "--subset", "--formats", "--output", "--classname", "--cssSelector", "--timeout", "--port", "--family", "--spider-limit", "--engine", "--axes"]);
 
 function joinOptionValues(args) {
 	let joined = [];
@@ -37,14 +37,14 @@ const { values, positionals } = parseArgs({
 const argv = { ...values, _: positionals };
 const debug = debuglog( "glyphhanger:cli" );
 
-var whitelist = new GlyphHangerWhitelist( argv.w || argv.whitelist, {
+var allowlist = new GlyphHangerAllowlist( argv.w || argv.allowlist || argv.whitelist, {
 	US_ASCII: argv.US_ASCII,
 	LATIN: argv.LATIN
 });
 
 var gh = new GlyphHanger();
 gh.setUnicodesOutput( argv.string );
-gh.setWhitelist( whitelist );
+gh.setAllowlist( allowlist );
 gh.setSubset( argv.subset );
 gh.setJson( argv.json );
 gh.setClassName( argv.classname );
@@ -94,14 +94,14 @@ if( argv.subset ) {
 // glyphhanger http://localhost/ --spider-limit							(limit default 10)
 // glyphhanger http://localhost/ --spider-limit=0 					(no limit)
 // glyphhanger http://localhost/ --spider-limit=1						(limit 1)
-// glyphhanger --whitelist=ABCD															(convert characters to unicode range)
+// glyphhanger --allowlist=ABCD															(convert characters to unicode range)
 // glyphhanger --US_ASCII																		(convert characters to unicode range)
-// glyphhanger --US_ASCII --whitelist=ABCD									(convert characters to unicode range)
+// glyphhanger --US_ASCII --allowlist=ABCD									(convert characters to unicode range)
 // glyphhanger --LATIN
 // glyphhanger --subset=*.ttf																(file format conversion)
-// glyphhanger --subset=*.ttf --whitelist=ABCD							(reduce to whitelist characters)
+// glyphhanger --subset=*.ttf --allowlist=ABCD							(reduce to allowlist characters)
 // glyphhanger --subset=*.ttf --US_ASCII										(reduce to US_ASCII characters)
-// glyphhanger --subset=*.ttf --US_ASCII --whitelist=ABCD		(reduce to US_ASCII union with whitelist)
+// glyphhanger --subset=*.ttf --US_ASCII --allowlist=ABCD		(reduce to US_ASCII union with allowlist)
 // glyphhanger --family='My Serif'													(outputs results for specific family)
 // glyphhanger --family='My Serif' --css										(outputs results for specific family with a font-face block)
 // glyphhanger --subset=*.ttf --family='My Serif'						(subset group of fonts to results for specific family)
@@ -177,16 +177,16 @@ if( argv.subset ) {
 			gh.output();
 
 			try {
-				// --subset with or without --whitelist
-				subset.subsetAll( !whitelist.isEmpty() ? whitelist.getWhitelistAsUnicodes() : whitelist.getUniversalRangeAsUnicodes() );
+				// --subset with or without --allowlist
+				subset.subsetAll( !allowlist.isEmpty() ? allowlist.getAllowlistAsUnicodes() : allowlist.getUniversalRangeAsUnicodes() );
 			} catch(e) {
 				process.exitCode = 1;
 				console.log(styleText("red", "GlyphHangerSubset Error: "), e);
 			}
 
 			try {
-				if(!whitelist.isEmpty()) {
-					fontface.setUnicodeRange( whitelist.getWhitelistAsUnicodes());
+				if(!allowlist.isEmpty()) {
+					fontface.setUnicodeRange( allowlist.getAllowlistAsUnicodes());
 				}
 				fontface.writeCSSFiles();
 				fontface.output();
@@ -194,12 +194,12 @@ if( argv.subset ) {
 				process.exitCode = 1;
 				console.log(styleText("red", "GlyphHangerFontFace Error: "), e);
 			}
-		} else if( !whitelist.isEmpty() ) {
-			// not subsetting, just output the code points (can convert whitelist string to code points)
+		} else if( !allowlist.isEmpty() ) {
+			// not subsetting, just output the code points (can convert allowlist string to code points)
 			gh.outputUnicodes();
 
 			try {
-				fontface.setUnicodeRange( whitelist.getWhitelistAsUnicodes());
+				fontface.setUnicodeRange( allowlist.getAllowlistAsUnicodes());
 				fontface.writeCSSFiles();
 				fontface.output();
 			} catch(e) {

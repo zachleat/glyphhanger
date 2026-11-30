@@ -1,7 +1,7 @@
 import { debuglog, styleText } from "node:util";
 import CharacterSet from "characterset";
 import WebServer from "./WebServer.js";
-import GlyphHangerWhitelist from "./GlyphHangerWhitelist.js";
+import GlyphHangerAllowlist from "./GlyphHangerAllowlist.js";
 import GlyphHangerEnvironment from "./GlyphHangerEnvironment.js";
 
 const debug = debuglog("glyphhanger");
@@ -14,7 +14,7 @@ export default class GlyphHanger {
 
 		this.timeout = 30000;
 		this.onlyVisible = false;
-		this.whitelist = new GlyphHangerWhitelist();
+		this.allowlist = new GlyphHangerAllowlist();
 		this.env = new GlyphHangerEnvironment();
 	}
 
@@ -60,17 +60,22 @@ export default class GlyphHanger {
 		this.cssSelector = cssSelector || '*'
 	}
 
-	setWhitelist( whitelistObj ) {
-		this.whitelist = whitelistObj;
+	// Alias for the pre-7.1 name.
+	setWhitelist( allowlistObj ) {
+		this.setAllowlist( allowlistObj );
+	}
 
-		this.sets["*"] = this.sets["*"].union( this.whitelist.getCharacterSet() );
+	setAllowlist( allowlistObj ) {
+		this.allowlist = allowlistObj;
+
+		this.sets["*"] = this.sets["*"].union( this.allowlist.getCharacterSet() );
 	}
 
 	addToSets( results ) {
 		for( var family in results ) {
 			if( !( family in this.sets ) ) {
 				this.sets[family] = new CharacterSet();
-				this.sets[family] = this.sets[family].union( this.whitelist.getCharacterSet() );
+				this.sets[family] = this.sets[family].union( this.allowlist.getCharacterSet() );
 			}
 
 			this.sets[family].add.apply( this.sets[family], results[family] );
@@ -103,7 +108,7 @@ export default class GlyphHanger {
 			}
 		}
 
-		set = set.union( this.whitelist.getCharacterSet() );
+		set = set.union( this.allowlist.getCharacterSet() );
 
 		return set;
 	}
@@ -210,7 +215,7 @@ export default class GlyphHanger {
 	}
 
 	outputUnicodes() {
-		console.log( this.unicodes ? this.whitelist.getWhitelistAsUnicodes() : this.whitelist.getWhitelist() );
+		console.log( this.unicodes ? this.allowlist.getAllowlistAsUnicodes() : this.allowlist.getAllowlist() );
 	}
 
 	output() {
@@ -235,18 +240,18 @@ export default class GlyphHanger {
 	outputHelp() {
 		var out = [];
 
-		out.push( styleText("red", "glyphhanger error: requires at least one URL or whitelist." ) );
+		out.push( styleText("red", "glyphhanger error: requires at least one URL or allowlist." ) );
 		out.push( "" );
 		out.push( "usage: glyphhanger ./test.html" );
 		out.push( "       glyphhanger http://example.com" );
 		out.push( "       glyphhanger https://google.com https://www.filamentgroup.com" );
 		out.push( "       glyphhanger http://example.com --subset=*.ttf" );
-		out.push( "       glyphhanger --whitelist=abcdef --subset=*.ttf" );
+		out.push( "       glyphhanger --allowlist=abcdef --subset=*.ttf" );
 		out.push( "" );
 		out.push( "arguments: " );
 		out.push( "  --version" );
-		out.push( "  --whitelist=abcdef" );
-		out.push( "       A list of whitelist characters (optionally also --US_ASCII)." );
+		out.push( "  --allowlist=abcdef" );
+		out.push( "       Characters to always include (optionally also --US_ASCII). Alias: --whitelist." );
 		out.push( "  --string" );
 		out.push( "       Output the actual characters instead of Unicode code point values." );
 		out.push( "  --family='Lato,monospace'" );

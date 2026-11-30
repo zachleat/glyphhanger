@@ -137,17 +137,25 @@ describe.concurrent( "CLI (urls)", function() {
 	});
 });
 
-describe.concurrent( "CLI (whitelist)", function() {
-	it( "--whitelist without other arguments (outputs range)", async function () {
-		let { stdout: output } = await exec(`node cmd.js --whitelist=ABCD`, {
+describe.concurrent( "CLI (allowlist)", function() {
+	it( "--allowlist without other arguments (outputs range)", async function () {
+		let { stdout: output } = await exec(`node cmd.js --allowlist=ABCD`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+41-44" );
 	});
 
-	it( "--whitelist --string (outputs string)", async function () {
-		let { stdout: output } = await exec(`node cmd.js --whitelist=ABCD --string`, {
+	it( "--whitelist alias", async function () {
+		let { stdout: output } = await exec(`node cmd.js --whitelist ABCD`, {
+			cwd: path.resolve(import.meta.dirname, "..")
+		});
+
+		assert.equal( output.toString().trim(), "U+41-44" );
+	});
+
+	it( "--allowlist --string (outputs string)", async function () {
+		let { stdout: output } = await exec(`node cmd.js --allowlist=ABCD --string`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -162,16 +170,16 @@ describe.concurrent( "CLI (whitelist)", function() {
 		assert.equal( output.toString().trim(), "U+20-7E" );
 	});
 
-	it( "--whitelist --US_ASCII (outputs code points)", async function () {
-		let { stdout: output } = await exec(`node cmd.js --whitelist=ABCD --US_ASCII`, {
+	it( "--allowlist --US_ASCII (outputs code points)", async function () {
+		let { stdout: output } = await exec(`node cmd.js --allowlist=ABCD --US_ASCII`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
 		assert.equal( output.toString().trim(), "U+20-7E" );
 	});
 
-	it( "--whitelist='Unicode Range' --US_ASCII (outputs code points)", async function () {
-		let { stdout: output } = await exec(`node cmd.js --whitelist="U+09" --US_ASCII`, {
+	it( "--allowlist='Unicode Range' --US_ASCII (outputs code points)", async function () {
+		let { stdout: output } = await exec(`node cmd.js --allowlist="U+09" --US_ASCII`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -180,8 +188,8 @@ describe.concurrent( "CLI (whitelist)", function() {
 });
 
 describe.concurrent( "CLI (css)", function() {
-	it( "--css --whitelist='Unicode Range'", async function () {
-		let { stdout: output } = await exec(`node cmd.js --whitelist="U+09" --css`, {
+	it( "--css --allowlist='Unicode Range'", async function () {
+		let { stdout: output } = await exec(`node cmd.js --allowlist="U+09" --css`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -190,8 +198,8 @@ describe.concurrent( "CLI (css)", function() {
 }`) > - 1);
 	});
 
-	it( "--css --whitelist='String'", async function () {
-		let { stdout: output } = await exec(`node cmd.js --whitelist="abcd" --css`, {
+	it( "--css --allowlist='String'", async function () {
+		let { stdout: output } = await exec(`node cmd.js --allowlist="abcd" --css`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 

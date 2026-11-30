@@ -116,7 +116,7 @@ describe( "GlyphHanger Injected Script Tests", function() {
 		});
 	});
 
-	describe( "Whitelist", function() {
+	describe( "Allowlist", function() {
 		var div = document.createElement( "div" );
 		div.innerHTML = "bcd";
 		document.body.appendChild( div );

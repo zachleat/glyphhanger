@@ -83,7 +83,7 @@ Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 K
 #### Subset to specific characters only (no URLs)
 
 ```sh
-> glyphhanger --whitelist=ABCD --subset="*.ttf"
+> glyphhanger --allowlist=ABCD --subset="*.ttf"
 
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.ttf (was 145.06 KB, now 4.42 KB)
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 KB, now 2.24 KB)
@@ -112,7 +112,7 @@ Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 K
 Available formats: `ttf,woff,woff2`.
 
 ```sh
-> glyphhanger --whitelist=ABCD --formats=woff2,woff --subset="*.ttf"
+> glyphhanger --allowlist=ABCD --formats=woff2,woff --subset="*.ttf"
 
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff (was 145.06 KB, now 2.88 KB)
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 KB, now 2.24 KB)
@@ -123,7 +123,7 @@ Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 K
 Because we’re not parsing URLs for glyphs, we can optionally use `--family='My Family Name'` to set the name used in the `@font-face` block. Normally `--family` would tell GlyphHanger to only parse text data from nodes using one of the fonts listed in `--family`. Using `--subset` and `--css` together will write a CSS file, too.
 
 ```sh
-> glyphhanger --whitelist=ABCD --formats=woff2,woff --subset="*.ttf" --css
+> glyphhanger --allowlist=ABCD --formats=woff2,woff --subset="*.ttf" --css
 
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff (was 145.06 KB, now 2.88 KB)
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 KB, now 2.24 KB)
@@ -155,37 +155,39 @@ List the axes to keep; every other axis is fixed at its default and removed. Use
 Subsetting Fredoka-Variable.ttf to Fredoka-Variable-subset.woff2 (was 159.18 kB, now 19.62 kB) using harfbuzz
 ```
 
-### Whitelist Characters
+### Allowlist Characters
+
+`--whitelist` still works as an alias for `--allowlist`.
 
 ```sh
-# Add in a whitelist of specific characters
-glyphhanger https://google.com --whitelist=abcdefgh
+# Add in an allowlist of specific characters
+glyphhanger https://google.com --allowlist=abcdefgh
 
-# Add in a whitelist as a unicode range
-glyphhanger https://google.com --whitelist=U+26
+# Add in an allowlist as a unicode range
+glyphhanger https://google.com --allowlist=U+26
 
-# shortcut to add in a whitelist of all of US-ASCII (with an optional whitelist)
-glyphhanger https://google.com --US_ASCII --whitelist=™
+# shortcut to add in an allowlist of all of US-ASCII (with an optional allowlist)
+glyphhanger https://google.com --US_ASCII --allowlist=™
 
-# shortcut to add in a whitelist of all Latin characters (with an optional whitelist)
-glyphhanger https://google.com --LATIN --whitelist=™
+# shortcut to add in an allowlist of all Latin characters (with an optional allowlist)
+glyphhanger https://google.com --LATIN --allowlist=™
 ```
 
 #### Manual subsetting
 ```sh
-glyphhanger --whitelist=ABCD --subset="*.ttf"
+glyphhanger --allowlist=ABCD --subset="*.ttf"
 ```
 
 #### Converting unicode ranges and back again
 
 ```sh
 # Convert a string to a unicode-range
-glyphhanger --whitelist=ABCD
+glyphhanger --allowlist=ABCD
 glyphhanger --US_ASCII
-glyphhanger --US_ASCII --whitelist=ABCD
+glyphhanger --US_ASCII --allowlist=ABCD
 
 # Convert a unicode-range to a string
-glyphhanger --whitelist=U+41-44 --string
+glyphhanger --allowlist=U+41-44 --string
 ```
 
 ### Use the spider to gather URLs from links

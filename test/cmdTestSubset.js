@@ -6,15 +6,15 @@ import fs from "node:fs";
 import os from "node:os";
 
 // TODO glyphhanger --subset=*.ttf																(file format conversion)
-// DONE glyphhanger --subset=*.ttf --whitelist=ABCD								(reduce to whitelist characters)
+// DONE glyphhanger --subset=*.ttf --allowlist=ABCD								(reduce to allowlist characters)
 // TODO glyphhanger --subset=*.ttf --US_ASCII											(reduce to US_ASCII characters)
-// TODO glyphhanger --subset=*.ttf --US_ASCII --whitelist=ABCD		(reduce to US_ASCII union with whitelist)
+// TODO glyphhanger --subset=*.ttf --US_ASCII --allowlist=ABCD		(reduce to US_ASCII union with allowlist)
 
 describe( "CLI (subset)", function() {
-	it( "--subset --whitelist", function () {
+	it( "--subset --allowlist", function () {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
-		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf`, {
+		let output = childProcess.execSync(`node cmd.js --allowlist=ABC --subset=${fontPath} --formats=ttf`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -24,10 +24,10 @@ describe( "CLI (subset)", function() {
 		fs.unlinkSync( subsetPath );
 	});
 
-	it( "--subset --whitelist --css", function () {
+	it( "--subset --allowlist --css", function () {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
-		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf --css`, {
+		let output = childProcess.execSync(`node cmd.js --allowlist=ABC --subset=${fontPath} --formats=ttf --css`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -40,10 +40,10 @@ describe( "CLI (subset)", function() {
 		fs.unlinkSync( cssPath );
 	});
 
-	it( "--subset --whitelist --engine=harfbuzz", function () {
+	it( "--subset --allowlist --engine=harfbuzz", function () {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
-		childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf,woff,woff2 --engine=harfbuzz`, {
+		childProcess.execSync(`node cmd.js --allowlist=ABC --subset=${fontPath} --formats=ttf,woff,woff2 --engine=harfbuzz`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -60,7 +60,7 @@ describe( "CLI (subset)", function() {
 		let fontPath = path.join(dir, "font.woff2");
 		fs.writeFileSync(fontPath, toWoff2(fs.readFileSync("test/fonts/sourcesanspro-regular.ttf")));
 
-		childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf --engine=harfbuzz`, {
+		childProcess.execSync(`node cmd.js --allowlist=ABC --subset=${fontPath} --formats=ttf --engine=harfbuzz`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -88,7 +88,7 @@ describe( "CLI (subset)", function() {
 	it( "--subset --css --output to a new directory", function () {
 		let dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "glyphhanger-test-")), "dist");
 
-		childProcess.execSync(`node cmd.js --whitelist=ABC --subset=test/fonts/lato/LatoLatin-Regular.ttf --formats=woff2 --css --engine=harfbuzz --output=${dir}`, {
+		childProcess.execSync(`node cmd.js --allowlist=ABC --subset=test/fonts/lato/LatoLatin-Regular.ttf --formats=woff2 --css --engine=harfbuzz --output=${dir}`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
 
@@ -98,7 +98,7 @@ describe( "CLI (subset)", function() {
 	});
 
 	it( "--axes with an invalid value exits with an error", function () {
-		let result = childProcess.spawnSync("node", ["cmd.js", "--whitelist=A", "--subset=test/fonts/lato/LatoLatin-Regular.ttf", "--axes=width"], {
+		let result = childProcess.spawnSync("node", ["cmd.js", "--allowlist=A", "--subset=test/fonts/lato/LatoLatin-Regular.ttf", "--axes=width"], {
 			cwd: path.resolve(import.meta.dirname, ".."),
 			encoding: "utf8",
 		});
@@ -109,7 +109,7 @@ describe( "CLI (subset)", function() {
 
 	it( "--axes logs removed axes", function () {
 		let dir = fs.mkdtempSync(path.join(os.tmpdir(), "glyphhanger-test-"));
-		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=test/fonts/fredoka/Fredoka-Variable.ttf --formats=woff2 --axes=wght --engine=harfbuzz --output=${dir}`, {
+		let output = childProcess.execSync(`node cmd.js --allowlist=ABC --subset=test/fonts/fredoka/Fredoka-Variable.ttf --formats=woff2 --axes=wght --engine=harfbuzz --output=${dir}`, {
 			cwd: path.resolve(import.meta.dirname, ".."),
 			encoding: "utf8",
 		});

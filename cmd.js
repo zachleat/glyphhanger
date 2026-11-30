@@ -9,22 +9,29 @@ import MultipleSpiderPigs from "./src/MultipleUrlSpiderPig.js";
 import WebServer from "./src/WebServer.js";
 import pkg from "./package.json" with { type: "json" };
 
+// Like minimist, `--name value` uses the next argument as the value unless it's another flag.
+const VALUE_OPTIONS = new Set(["--whitelist", "--subset", "--formats", "--output", "--classname", "--cssSelector", "--timeout", "--port", "--family", "--spider-limit"]);
+
+function joinOptionValues(args) {
+	let joined = [];
+	for( let arg of args ) {
+		let previous = joined.at(-1);
+		if( VALUE_OPTIONS.has(previous) && !arg.startsWith("-") ) {
+			joined[joined.length - 1] = `${previous}=${arg}`;
+		} else {
+			joined.push(arg);
+		}
+	}
+	return joined;
+}
+
+// Non-strict mode returns `--name=value` as a string and a bare `--name` as `true`.
 const { values, positionals } = parseArgs({
+	args: joinOptionValues(process.argv.slice(2)),
 	strict: false,
 	allowPositionals: true,
 	options: {
 		w: { type: "string" },
-		whitelist: { type: "string" },
-		subset: { type: "string" },
-		formats: { type: "string" },
-		output: { type: "string" },
-		classname: { type: "string" },
-		cssSelector: { type: "string" },
-		timeout: { type: "string" },
-		port: { type: "string" },
-		// Boolean so a bare flag is `true`; non-strict mode still accepts `--family=Lato`.
-		family: { type: "boolean" },
-		"spider-limit": { type: "boolean" },
 	},
 });
 const argv = { ...values, _: positionals };

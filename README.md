@@ -15,11 +15,11 @@ npm install -g glyphhanger
 Subsetting works out of the box using [HarfBuzz](https://github.com/harfbuzz/harfbuzzjs) (WebAssembly). If [`pyftsubset`](https://github.com/fonttools/fonttools) is installed, glyphhanger uses it instead (use `--engine=harfbuzz` or `--engine=pyftsubset` to choose one). You will need `python` too (use `brew install python` if necessary).
 
 ```sh
-# Use Homebrew (you may also need `brotli` here)
-brew install fonttools brotli
+# Use Homebrew
+brew install fonttools
 
 # Or use pip3
-pip3 install fonttools brotli
+pip3 install fonttools
 ```
 
 If you want to read an in-depth tutorial on the installation steps above, please read [How I set up Glyphhanger on macOS for optimizing and converting font files for the Web](https://www.sarasoueidan.com/blog/glyphhanger/) by Sara Soueidan.

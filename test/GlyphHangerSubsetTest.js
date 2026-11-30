@@ -4,6 +4,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import GlyphHangerSubset from "../src/GlyphHangerSubset.js";
 import { subsetWithHarfBuzz } from "../src/HarfBuzzSubset.js";
+import { toWoff, toWoff2 } from "../src/WebFontWrapper.js";
 
 const FONT = fs.readFileSync("test/fonts/sourcesanspro-regular.ttf");
 
@@ -54,39 +55,54 @@ describe( "GlyphHangerSubset", function() {
 		assert.ok( ttf.length < FONT.length );
 	});
 
-	it( "subsetWithHarfBuzz (woff)", function() {
+	it( "toWoff", function() {
 		let ttf = subsetWithHarfBuzz( FONT, "U+41-43" );
-		let woff = subsetWithHarfBuzz( FONT, "U+41-43", "woff" );
+		let woff = toWoff( ttf );
 		assert.equal( woff.toString("latin1", 0, 4), "wOFF" );
 		assert.equal( woff.readUInt32BE(8), woff.length );
 		assert.equal( woff.readUInt16BE(12), ttf.readUInt16BE(4) );
 	});
 
-	it( "subsetWithHarfBuzz (woff2)", function() {
+	it( "toWoff2", function() {
 		let ttf = subsetWithHarfBuzz( FONT, "U+41-43" );
-		let woff2 = subsetWithHarfBuzz( FONT, "U+41-43", "woff2" );
+		let woff2 = toWoff2( ttf );
 		assert.equal( woff2.toString("latin1", 0, 4), "wOF2" );
 		assert.equal( woff2.readUInt32BE(8), woff2.length );
 
 		let numTables = ttf.readUInt16BE(4);
 		assert.equal( woff2.readUInt16BE(12), numTables );
 
-		// Skip each directory entry (flags, arbitrary tag, UIntBase128 length) to find the brotli stream.
-		let offset = 48;
-		let tableLengths = 0;
-		for( let j = 0; j < numTables; j++ ) {
-			offset += 5;
-			let length = 0;
+		let readUIntBase128 = () => {
+			let value = 0;
 			let byte;
 			do {
 				byte = woff2[offset++];
-				length = length * 128 + (byte & 0x7F);
+				value = value * 128 + (byte & 0x7F);
 			} while( byte & 0x80 );
-			tableLengths += length;
+			return value;
+		};
+
+		// Each entry is flags, an arbitrary tag, origLength, then transformLength for the transformed glyf and loca.
+		let offset = 48;
+		let entries = [];
+		for( let j = 0; j < numTables; j++ ) {
+			let tag = woff2.toString("latin1", offset + 1, offset + 5);
+			offset += 5;
+			let origLength = readUIntBase128();
+			let storedLength = tag === "glyf" || tag === "loca" ? readUIntBase128() : origLength;
+			entries.push({ tag, storedLength });
 		}
 
+		let tags = entries.map(entry => entry.tag);
+		assert.equal( tags[tags.indexOf("glyf") + 1], "loca" );
+		assert.equal( entries.find(entry => entry.tag === "loca").storedLength, 0 );
+
 		let decompressed = zlib.brotliDecompressSync( woff2.subarray(offset, offset + woff2.readUInt32BE(20)) );
-		assert.equal( decompressed.length, tableLengths );
-		assert.ok( decompressed.includes( ttf.subarray(ttf.readUInt32BE(12 + 8), ttf.readUInt32BE(12 + 8) + ttf.readUInt32BE(12 + 12)) ) );
+		assert.equal( decompressed.length, entries.reduce((sum, entry) => sum + entry.storedLength, 0) );
+
+		// The transformed glyf header stores numGlyphs at offset 4, matching maxp.
+		let maxpRecord = [...Array(numTables).keys()].map(j => 12 + j * 16).find(record => ttf.toString("latin1", record, record + 4) === "maxp");
+		let glyfOffset = entries.slice(0, tags.indexOf("glyf")).reduce((sum, entry) => sum + entry.storedLength, 0);
+		assert.equal( decompressed.readUInt16BE(glyfOffset + 4), ttf.readUInt16BE(ttf.readUInt32BE(maxpRecord + 8) + 4) );
 	});
 });

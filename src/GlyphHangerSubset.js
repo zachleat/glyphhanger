@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { debuglog, styleText } from "node:util";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
 import { subsetWithHarfBuzz } from "./HarfBuzzSubset.js";
+import { toWoff, toWoff2 } from "./WebFontWrapper.js";
 
 const debug = debuglog("glyphhanger:subset");
 const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"];
@@ -100,62 +102,67 @@ export default class GlyphHangerSubset {
 		return outputFilename;
 	}
 
-	subsetAll( unicodes, formats ) {
-		this.fontPaths.forEach(function( fontPath ) {
-			if( this.formats.hasFormat( "ttf" ) ) {
-				this.subset( fontPath, unicodes );
+	subsetAll( unicodes ) {
+		for( let fontPath of this.fontPaths ) {
+			let sfnt = this.subsetFont( fontPath, unicodes );
+			for( let format of ["ttf", "woff", "woff2"] ) {
+				if( this.formats.hasFormat( format ) ) {
+					this.writeFont( fontPath, sfnt, unicodes, format );
+				}
 			}
-			if( this.formats.hasFormat( "woff" ) ) {
-				this.subset( fontPath, unicodes, "woff", false );
-			}
-			if( this.formats.hasFormat( "woff2" ) ) {
-				this.subset( fontPath, unicodes, "woff2" );
-			}
-		}.bind( this ));
+		}
 	}
 
-	subset( inputFile, unicodes, format ) {
-		var outputFilename = this.getFilenameFromTTFPath( inputFile, format );
-		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;
-		var outputFullPath = path.join( outputDir, outputFilename );
-		var args = [];
-		args.push( inputFile );
-		args.push( "--output-file=" + outputFullPath );
-		args.push( "--unicodes=" + unicodes );
-		args.push( "--layout-features=*" );
-		if( format ) {
-			format = format.toLowerCase();
-
-			args.push( "--flavor=" + format );
-		}
-
+	// Both engines output a subset TTF/OTF once per font; WOFF/WOFF2 are wrapped in JavaScript so the formats match.
+	subsetFont( inputFile, unicodes ) {
 		if( this.engine !== "harfbuzz" ) {
-			debug("command: pyftsubset %o", args);
+			let tmpDir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-" ) );
+			let outputFile = path.join( tmpDir, path.basename( inputFile ) );
+			let args = [ inputFile, "--output-file=" + outputFile, "--unicodes=" + unicodes, "--layout-features=*" ];
 
-			let result = spawnSync( "pyftsubset", args, { stdio: "inherit" } );
-			if( result.error?.code === "ENOENT" ) {
-				if( this.engine === "pyftsubset" ) {
-					console.log( "`pyftsubset` from fonttools is required for --engine=pyftsubset." );
+			try {
+				debug("command: pyftsubset %o", args);
+
+				let result = spawnSync( "pyftsubset", args, { stdio: "inherit" } );
+				if( result.error?.code === "ENOENT" ) {
+					if( this.engine === "pyftsubset" ) {
+						console.log( "`pyftsubset` from fonttools is required for --engine=pyftsubset." );
+						process.exit(1);
+					}
+					debug("`pyftsubset` not found, falling back to HarfBuzz");
+					this.engine = "harfbuzz";
+				} else if( result.status !== 0 ) {
+					console.log( "Error: pyftsubset command failed (pyftsubset " + args.join( " " ) + ")." );
 					process.exit(1);
+				} else {
+					return fs.readFileSync( outputFile );
 				}
-				debug("`pyftsubset` not found, falling back to HarfBuzz");
-				this.engine = "harfbuzz";
-			} else if( result.status !== 0 ) {
-				console.log( "Error: pyftsubset command failed (pyftsubset " + args.join( " " ) + ")." );
-				process.exit(1);
+			} finally {
+				fs.rmSync( tmpDir, { recursive: true, force: true } );
 			}
 		}
 
-		if( this.engine === "harfbuzz" ) {
-			debug("HarfBuzz subset: %o", { inputFile, outputFullPath, format });
-			fs.writeFileSync( outputFullPath, subsetWithHarfBuzz( fs.readFileSync( inputFile ), unicodes, format ) );
+		debug("HarfBuzz subset: %o", inputFile);
+		return subsetWithHarfBuzz( fs.readFileSync( inputFile ), unicodes );
+	}
+
+	writeFont( inputFile, sfnt, unicodes, format ) {
+		var outputFilename = this.getFilenameFromTTFPath( inputFile, format === "ttf" ? undefined : format );
+		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;
+		var outputFullPath = path.join( outputDir, outputFilename );
+
+		let output = sfnt;
+		if( format === "woff" ) {
+			output = toWoff( sfnt );
+		} else if( format === "woff2" ) {
+			output = toWoff2( sfnt );
 		}
+		fs.writeFileSync( outputFullPath, output );
 
 		if( !unicodes ) {
 			console.log( styleText("yellow", "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
 		}
 		var inputStat = fs.statSync( inputFile );
-		var outputStat = fs.statSync( outputFullPath );
-		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputStat.size ) ) + ", now " + styleText("green", formatFileSize( outputStat.size ) ) + ")" );
+		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputStat.size ) ) + ", now " + styleText("green", formatFileSize( output.length ) ) + ")" );
 	}
 }

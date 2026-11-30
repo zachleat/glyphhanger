@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import { toWoff, toWoff2 } from "./WebFontWrapper.js";
 
 const HB_MEMORY_MODE_WRITABLE = 2;
 const HB_SUBSET_SETS_LAYOUT_FEATURE_TAG = 6;
@@ -27,7 +26,7 @@ function* getCodePoints(unicodes) {
 	}
 }
 
-export function subsetWithHarfBuzz( fontBuffer, unicodes, format ) {
+export function subsetWithHarfBuzz( fontBuffer, unicodes ) {
 	let hb = getExports();
 
 	let fontPointer = hb.malloc(fontBuffer.byteLength);
@@ -66,11 +65,5 @@ export function subsetWithHarfBuzz( fontBuffer, unicodes, format ) {
 	hb.hb_face_destroy(face);
 	hb.free(fontPointer);
 
-	if( format === "woff" ) {
-		return toWoff(sfnt);
-	}
-	if( format === "woff2" ) {
-		return toWoff2(sfnt);
-	}
 	return sfnt;
 }

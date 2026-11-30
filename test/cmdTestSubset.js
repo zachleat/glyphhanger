@@ -11,8 +11,7 @@ import os from "node:os";
 // TODO glyphhanger --subset=*.ttf --US_ASCII --whitelist=ABCD		(reduce to US_ASCII union with whitelist)
 
 describe( "CLI (subset)", function() {
-	// due to some unknown permission issue, this test fails on travis
-	it.skipIf( process.env.TRAVIS )( "--subset --whitelist", function () {
+	it( "--subset --whitelist", function () {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf`, {
@@ -25,8 +24,7 @@ describe( "CLI (subset)", function() {
 		fs.unlinkSync( subsetPath );
 	});
 
-	// due to some unknown permission issue, this test fails on travis
-	it.skipIf( process.env.TRAVIS )( "--subset --whitelist --css", function () {
+	it( "--subset --whitelist --css", function () {
 		var fontPath = "test/fonts/sourcesanspro-regular.ttf";
 
 		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=${fontPath} --formats=ttf --css`, {

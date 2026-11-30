@@ -96,4 +96,25 @@ describe( "CLI (subset)", function() {
 		assert.ok( fs.readFileSync( path.join(dir, "LatoLatin-Regular.css"), "utf8" ).includes( `src: url(LatoLatin-Regular-subset.woff2) format("woff2");` ) );
 		fs.rmSync(path.dirname(dir), { recursive: true });
 	});
+
+	it( "--axes with an invalid value exits with an error", function () {
+		let result = childProcess.spawnSync("node", ["cmd.js", "--whitelist=A", "--subset=test/fonts/lato/LatoLatin-Regular.ttf", "--axes=width"], {
+			cwd: path.resolve(import.meta.dirname, ".."),
+			encoding: "utf8",
+		});
+
+		assert.equal( result.status, 1 );
+		assert.ok( result.stdout.includes( "Invalid --axes tag: width" ) );
+	});
+
+	it( "--axes logs removed axes", function () {
+		let dir = fs.mkdtempSync(path.join(os.tmpdir(), "glyphhanger-test-"));
+		let output = childProcess.execSync(`node cmd.js --whitelist=ABC --subset=test/fonts/fredoka/Fredoka-Variable.ttf --formats=woff2 --axes=wght --engine=harfbuzz --output=${dir}`, {
+			cwd: path.resolve(import.meta.dirname, ".."),
+			encoding: "utf8",
+		});
+
+		assert.ok( output.includes( "Removing variable font axes from test/fonts/fredoka/Fredoka-Variable.ttf: wdth" ) );
+		fs.rmSync(dir, { recursive: true });
+	});
 });

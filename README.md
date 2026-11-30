@@ -145,6 +145,16 @@ Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff (was 145.06 KB
 Subsetting LatoLatin-Regular.ttf to LatoLatin-Regular-subset.woff2 (was 145.06 KB, now 2.24 KB)
 ```
 
+#### Keep only some variable font axes with `--axes`
+
+List the axes to keep; every other axis is fixed at its default and removed. Use `--axes=none` to remove all of them and output a static font. Works with either `--engine`, and `--css` output only includes ranges for kept axes.
+
+```sh
+> glyphhanger --US_ASCII --subset="Fredoka-Variable.ttf" --formats=woff2 --axes=wght
+
+Subsetting Fredoka-Variable.ttf to Fredoka-Variable-subset.woff2 (was 159.18 kB, now 19.62 kB) using harfbuzz
+```
+
 ### Whitelist Characters
 
 ```sh

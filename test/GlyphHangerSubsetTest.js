@@ -174,4 +174,39 @@ describe( "GlyphHangerSubset", function() {
 		}
 		assert.ok( subset.length < font.length );
 	});
+
+	it( "subsetFont keeps only --axes", function() {
+		let subset = new GlyphHangerSubset();
+		subset.setEngine( "harfbuzz" );
+		subset.setAxes( "wght" );
+
+		let full = subsetWithHarfBuzz( fs.readFileSync( "test/fonts/fredoka/Fredoka-Variable.ttf" ), "U+20-7E" );
+		let limited = subset.subsetFont( "test/fonts/fredoka/Fredoka-Variable.ttf", "U+20-7E" );
+		assert.deepEqual( getAxes( limited ), [["wght", 300, 300, 700]] );
+		assert.ok( limited.length < full.length );
+	});
+
+	it( "a bare --axes keeps all axes", function() {
+		let subset = new GlyphHangerSubset();
+		subset.setAxes( true );
+		assert.equal( subset.getAxes(), undefined );
+	});
+
+	it( "subsetFont with --axes=none removes all axes", function() {
+		let subset = new GlyphHangerSubset();
+		subset.setEngine( "harfbuzz" );
+		subset.setAxes( "none" );
+		let tables = getTables( subset.subsetFont( "test/fonts/fredoka/Fredoka-Variable.ttf", "U+20-7E" ) );
+		assert.ok( !tables.fvar && !tables.gvar );
+	});
+
+	it( "setAxes validates tags", function() {
+		let subset = new GlyphHangerSubset();
+		subset.setAxes( "wght, wdth" );
+		assert.deepEqual( subset.getAxes(), ["wght", "wdth"] );
+
+		for( let value of ["weight", "wdth:100", "wd"] ) {
+			assert.throws( () => new GlyphHangerSubset().setAxes( value ), /Invalid --axes tag/, value );
+		}
+	});
 });

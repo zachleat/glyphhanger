@@ -10,7 +10,7 @@ import WebServer from "./src/WebServer.js";
 import pkg from "./package.json" with { type: "json" };
 
 // Like minimist, `--name value` uses the next argument as the value unless it's another flag.
-const VALUE_OPTIONS = new Set(["--whitelist", "--subset", "--formats", "--output", "--classname", "--cssSelector", "--timeout", "--port", "--family", "--spider-limit", "--engine"]);
+const VALUE_OPTIONS = new Set(["--whitelist", "--subset", "--formats", "--output", "--classname", "--cssSelector", "--timeout", "--port", "--family", "--spider-limit", "--engine", "--axes"]);
 
 function joinOptionValues(args) {
 	let joined = [];
@@ -63,6 +63,7 @@ var subset = new GlyphHangerSubset();
 subset.setOutputDirectory(argv.output);
 try {
 	subset.setEngine(argv.engine);
+	subset.setAxes(argv.axes);
 } catch(e) {
 	console.log(styleText("red", e.message));
 	process.exit(1);
@@ -106,6 +107,8 @@ if( argv.subset ) {
 // glyphhanger --subset=*.ttf --family='My Serif'						(subset group of fonts to results for specific family)
 // glyphhanger --subset=*.ttf --family='My Serif' -css			(subset group of fonts to results for specific family and a font-face block)
 // glyphhanger --subset=*.ttf --output=dist/								(change the output directory for subset files)
+// glyphhanger --subset=*.ttf --axes=wght										(keep only the wght variable font axis)
+// glyphhanger --subset=*.ttf --axes=none										(remove all variable font axes)
 // glyphhanger --subset=*.ttf --engine=harfbuzz						(subset with HarfBuzz WebAssembly instead of pyftsubset)
 
 (async function() {

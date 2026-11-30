@@ -261,6 +261,9 @@ export default class GlyphHanger {
 		out.push( "       Comma separated list of output formats for --subset." );
 		out.push( "  --engine=harfbuzz" );
 		out.push( "       Choose the subsetting engine: harfbuzz (WebAssembly) or pyftsubset (default: pyftsubset if installed, otherwise harfbuzz)." );
+		out.push( "  --axes=wght,wdth" );
+		out.push( "       Variable font axes to keep; all other axes are fixed at their default and removed." );
+		out.push( "       Use --axes=none to remove all of them (outputs a static font)." );
 		out.push( "" );
 		out.push( "  --spider" );
 		out.push( "       Gather local URLs from the main page and navigate those URLs." );

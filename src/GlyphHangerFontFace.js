@@ -65,7 +65,9 @@ export default class GlyphHangerFontFace {
 		if(ttfPath && this.subset) {
 			content.push(`  src: ${this.getSrcDescriptor(ttfPath)};`);
 
-			for( let axis of readVariationAxes( toSfnt( fs.readFileSync( ttfPath ) ) ) ) {
+			let keep = this.subset.getAxes();
+			let axes = readVariationAxes( toSfnt( fs.readFileSync( ttfPath ) ) ).filter( axis => !keep || keep.includes( axis.tag ) );
+			for( let axis of axes ) {
 				if( AXIS_DESCRIPTORS[axis.tag] ) {
 					content.push(`  ${AXIS_DESCRIPTORS[axis.tag](axis)};`);
 				}

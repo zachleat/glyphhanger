@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { debuglog, styleText } from "node:util";
 import GlyphHangerFormat from "./GlyphHangerFormat.js";
-import { subsetWithHarfBuzz } from "./HarfBuzzSubset.js";
-import { toSfnt, toWoff, toWoff2 } from "./webfont/WebFontWrapper.js";
+import { pinAxesWithHarfBuzz, subsetWithHarfBuzz } from "./HarfBuzzSubset.js";
+import { readVariationAxes, toSfnt, toWoff, toWoff2 } from "./webfont/WebFontWrapper.js";
 
 const debug = debuglog("glyphhanger:subset");
 const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"];
@@ -22,6 +22,24 @@ function formatFileSize(bytes) {
 export default class GlyphHangerSubset {
 	constructor() {
 		this.formats = new GlyphHangerFormat();
+	}
+
+	// Allowlist of variable font axes to keep; every other axis is fixed at its default and removed with HarfBuzz after either engine subsets. `none` removes all of them.
+	setAxes( axes ) {
+		if( axes === "none" ) {
+			this.axes = [];
+		} else if( typeof axes === "string" && axes ) {
+			this.axes = axes.split(",").map( tag => tag.trim() );
+			for( let tag of this.axes ) {
+				if( tag.length !== 4 ) {
+					throw new Error( `Invalid --axes tag: ${tag} (use four-letter axis tags, for example wght,wdth, or none)` );
+				}
+			}
+		}
+	}
+
+	getAxes() {
+		return this.axes;
 	}
 
 	setOutputDirectory( outputDir ) {
@@ -115,8 +133,33 @@ export default class GlyphHangerSubset {
 		}
 	}
 
-	// Both engines output a subset TTF/OTF once per font; WOFF/WOFF2 are wrapped in JavaScript so the formats match.
 	subsetFont( inputFile, unicodes ) {
+		return this.limitAxes( inputFile, this.subsetWithEngine( inputFile, unicodes ) );
+	}
+
+	limitAxes( inputFile, sfnt ) {
+		let keep = this.getAxes();
+		if( !keep ) {
+			return sfnt;
+		}
+
+		let fontAxes = readVariationAxes( sfnt ).map( axis => axis.tag );
+		let missing = keep.filter( tag => !fontAxes.includes( tag ) );
+		if( missing.length ) {
+			console.log( styleText("yellow", `Warning: ${inputFile} has no ${missing.join(", ")} axis.` ) );
+		}
+
+		let removed = fontAxes.filter( tag => !keep.includes( tag ) );
+		if( !removed.length ) {
+			return sfnt;
+		}
+
+		console.log( "Removing variable font axes from", inputFile + ":", removed.join(", ") );
+		return pinAxesWithHarfBuzz( sfnt, removed );
+	}
+
+	// Both engines output a subset TTF/OTF once per font; WOFF/WOFF2 are wrapped in JavaScript so the formats match.
+	subsetWithEngine( inputFile, unicodes ) {
 		let input = fs.readFileSync( inputFile );
 		let font = toSfnt( input );
 

@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "characterset": "^2.0.0",
-    "glyphhanger-core": "^1.0.0",
+    "glyphhanger-core": "^1.1.0",
     "jsdom": "^31.0.1",
     "puppeteer": "^25.19.0"
   }

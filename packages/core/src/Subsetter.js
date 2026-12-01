@@ -62,6 +62,9 @@ export class Subsetter {
 
 	setFontFilesGlob( ttfFilesGlob ) {
 		this.fontPaths = fs.globSync( ttfFilesGlob );
+		if( !this.fontPaths.length ) {
+			console.log( styleText("yellow", `Warning: --subset=${ttfFilesGlob} matched no font files.` ) );
+		}
 	}
 
 	// Each entry is a file path or a `{ name, buffer }` object; `name` (a filename or family name like `Lato`) sets the output filenames.

@@ -190,6 +190,12 @@ describe( "Subsetter", function() {
 		}
 	});
 
+	it( "setFontFilesGlob warns when nothing matches", function( t ) {
+		let log = t.mock.method( console, "log", () => {} );
+		new Subsetter().setFontFilesGlob( "test/fonts/missing-*.ttf" );
+		assert.match( log.mock.calls[0].arguments[0], /--subset=test\/fonts\/missing-\*\.ttf matched no font files/ );
+	});
+
 	it( "subsetWithHarfBuzz keeps variable font axes", function() {
 		let font = fs.readFileSync( "test/fonts/fredoka/Fredoka-Variable.ttf" );
 		let subset = subsetWithHarfBuzz( font, "U+20-7E" );

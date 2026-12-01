@@ -1,6 +1,6 @@
 {
   "name": "glyphhanger-core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Webfont subsetting, format conversion and @font-face output for glyphhanger (without a browser).",
   "type": "module",
   "main": "index.js",

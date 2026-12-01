@@ -1,6 +1,6 @@
 import CharacterSet from "characterset";
 
-export class GlyphHangerAllowlist {
+export class Allowlist {
 
 	constructor( chars, presets ) {
 		presets = presets || {};
@@ -16,7 +16,7 @@ export class GlyphHangerAllowlist {
 		}
 
 		if( typeof chars === "string" ) {
-			if( chars && chars.match( GlyphHangerAllowlist.unicodeCodePointsRegex ) ) {
+			if( chars && chars.match( Allowlist.unicodeCodePointsRegex ) ) {
 				cs = cs.union( CharacterSet.parseUnicodeRange( chars ) );
 			} else if( chars ) {
 				cs = cs.union( new CharacterSet( chars ) );

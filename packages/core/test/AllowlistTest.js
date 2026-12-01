@@ -1,31 +1,31 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { GlyphHangerAllowlist } from "../src/GlyphHangerAllowlist.js";
+import { Allowlist } from "../src/Allowlist.js";
 import CharacterSet from "characterset";
 
-describe( "GlyphHangerAllowlist", function() {
+describe( "Allowlist", function() {
 	describe( "constructor", function() {
 		it( "made a simple allowlist from string", function() {
-			let wl = new GlyphHangerAllowlist("abc");
+			let wl = new Allowlist("abc");
 			assert.equal( wl.getAllowlist(), "abc" );
 			assert.equal( wl.isEmpty(), false );
 			assert.equal( wl.getCharacterSet() instanceof CharacterSet, true );
 		});
 
 		it( "made a simple allowlist from empty string", function() {
-			let wl = new GlyphHangerAllowlist("");
+			let wl = new Allowlist("");
 			assert.equal( wl.getAllowlist(), "" );
 			assert.equal( wl.isEmpty(), true );
 		});
 
 		it( "made a simple allowlist from unicode range", function() {
-			let wl = new GlyphHangerAllowlist("U+61-63");
+			let wl = new Allowlist("U+61-63");
 			assert.equal( wl.getAllowlist(), "abc" );
 			assert.equal( wl.isEmpty(), false );
 		});
 
 		it( "made a simple allowlist from string with US_ASCII", function() {
-			let wl = new GlyphHangerAllowlist("abc", {
+			let wl = new Allowlist("abc", {
 				US_ASCII: true
 			});
 			assert.equal( wl.getAllowlistAsUnicodes(), "U+20-7E" );
@@ -33,7 +33,7 @@ describe( "GlyphHangerAllowlist", function() {
 		});
 
 		it( "made a simple allowlist from empty string with US_ASCII", function() {
-			let wl = new GlyphHangerAllowlist("", {
+			let wl = new Allowlist("", {
 				US_ASCII: true
 			});
 			assert.equal( wl.getAllowlistAsUnicodes(), "U+20-7E" );
@@ -41,7 +41,7 @@ describe( "GlyphHangerAllowlist", function() {
 		});
 
 		it( "made a simple allowlist from unicode range with US_ASCII", function() {
-			let wl = new GlyphHangerAllowlist("U+61-63", {
+			let wl = new Allowlist("U+61-63", {
 				US_ASCII: true
 			});
 			assert.equal( wl.getAllowlistAsUnicodes(), "U+20-7E" );
@@ -49,19 +49,19 @@ describe( "GlyphHangerAllowlist", function() {
 		});
 
 		it( "doesn’t barf when you don’t pass in a allowlist", function() {
-			let wl = new GlyphHangerAllowlist("");
+			let wl = new Allowlist("");
 			assert.equal( wl.getAllowlistAsUnicodes(), "" );
 			assert.equal( wl.isEmpty(), true );
 		});
 
 		it( "doesn’t barf when you pass in true (allowlist enabled but empty)", function() {
-			let wl = new GlyphHangerAllowlist(true);
+			let wl = new Allowlist(true);
 			assert.equal( wl.getAllowlistAsUnicodes(), "" );
 			assert.equal( wl.isEmpty(), true );
 		});
 
 		it( "using LATIN", function() {
-			let wl = new GlyphHangerAllowlist("", {
+			let wl = new Allowlist("", {
 				LATIN: true
 			});
 
@@ -71,29 +71,29 @@ describe( "GlyphHangerAllowlist", function() {
 
 	describe( "unicodeCodePointsRegex", function() {
 		it( "Matched a single code point", function() {
-			assert.ok( "U+20".match( GlyphHangerAllowlist.unicodeCodePointsRegex ) );
+			assert.ok( "U+20".match( Allowlist.unicodeCodePointsRegex ) );
 		});
 
 		it( "Matched a range", function() {
-			assert.ok( "U+20-32".match( GlyphHangerAllowlist.unicodeCodePointsRegex ) );
+			assert.ok( "U+20-32".match( Allowlist.unicodeCodePointsRegex ) );
 		});
 
 		it( "Mixed range", function() {
-			assert.ok( "U+20-7E,U+A0-FF,U+131".match( GlyphHangerAllowlist.unicodeCodePointsRegex ) );
+			assert.ok( "U+20-7E,U+A0-FF,U+131".match( Allowlist.unicodeCodePointsRegex ) );
 		});
 
 		it( "Mixed range with spaces", function() {
-			assert.ok( "U+20-7E, U+A0-FF, U+131".match( GlyphHangerAllowlist.unicodeCodePointsRegex ) );
+			assert.ok( "U+20-7E, U+A0-FF, U+131".match( Allowlist.unicodeCodePointsRegex ) );
 		});
 
 		it( "Lower case mixed range with spaces", function() {
-			assert.ok( "u+20-7e, u+a0-ff, u+131".match( GlyphHangerAllowlist.unicodeCodePointsRegex ) );
+			assert.ok( "u+20-7e, u+a0-ff, u+131".match( Allowlist.unicodeCodePointsRegex ) );
 		});
 	});
 
-	it( "keeps the pre-7.1 GlyphHangerWhitelist names", async function() {
-		let { GlyphHangerWhitelist } = await import("../src/GlyphHangerWhitelist.js");
-		let allowlist = new GlyphHangerWhitelist( "ABC" );
+	it( "keeps the pre-7.1 Whitelist names", async function() {
+		let { Whitelist } = await import("../src/Whitelist.js");
+		let allowlist = new Whitelist( "ABC" );
 		assert.equal( allowlist.getWhitelist(), "ABC" );
 		assert.equal( allowlist.getWhitelistAsUnicodes(), "U+41-43" );
 	});

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import { GlyphHangerSubset } from "../src/GlyphHangerSubset.js";
+import { Subsetter } from "../src/Subsetter.js";
 import { subsetWithHarfBuzz } from "../src/HarfBuzzSubset.js";
 import { fromWoff, fromWoff2, toWoff, toWoff2 } from "../src/webfont/WebFontWrapper.js";
 
@@ -30,49 +30,49 @@ function getAxes( sfnt ) {
 	});
 }
 
-describe( "GlyphHangerSubset", function() {
+describe( "Subsetter", function() {
 	it( "getFilenameFromTTFPath", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		assert.equal( subset.getFilenameFromTTFPath("roboto.ttf"), "roboto-subset.ttf" );
 		assert.equal( subset.getFilenameFromTTFPath("roboto.ttf", "woff"), "roboto-subset.woff" );
 		assert.equal( subset.getFilenameFromTTFPath("roboto.ttf", "woff2"), "roboto-subset.woff2" );
 	});
 
 	it( "getFilenames (no formats set)", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		assert.deepEqual( subset.getFilenames("roboto.ttf"), ["roboto-subset.woff2"] );
 	});
 
 	it( "getFilenameFromTTFPath (WOFF input)", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		assert.equal( subset.getFilenameFromTTFPath("roboto.woff"), "roboto-subset.ttf" );
 		assert.equal( subset.getFilenameFromTTFPath("roboto.woff2"), "roboto-subset.ttf" );
 		assert.equal( subset.getFilenameFromTTFPath("roboto.otf"), "roboto-subset.otf" );
 	});
 
 	it( "getFilenames (woff, woff2)", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		subset.setFormats( "woff,woff2" );
 
 		assert.deepEqual( subset.getFilenames("roboto.ttf"), ["roboto-subset.woff", "roboto-subset.woff2"] );
 	});
 
 	it( "getFilenames (all)", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		subset.setFormats( "ttf,woff,woff2" );
 
 		assert.deepEqual( subset.getFilenames("roboto.ttf"), ["roboto-subset.ttf", "roboto-subset.woff", "roboto-subset.woff2"] );
 	});
 
 	it( "getFilenames (just woff)", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		subset.setFormats( "woff" );
 
 		assert.deepEqual( subset.getFilenames("roboto.ttf"), ["roboto-subset.woff"] );
 	});
 
 	it( "getFilenames (just woff2)", function() {
-		var subset = new GlyphHangerSubset();
+		var subset = new Subsetter();
 		subset.setFormats( "woff2" );
 
 		assert.deepEqual( subset.getFilenames("roboto.ttf"), ["roboto-subset.woff2"] );
@@ -151,7 +151,7 @@ describe( "GlyphHangerSubset", function() {
 
 	it( "subset (v7.0.0 compatibility)", function() {
 		let dir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-test-" ) );
-		let subset = new GlyphHangerSubset();
+		let subset = new Subsetter();
 		subset.setEngine( "harfbuzz" );
 		subset.setOutputDirectory( dir );
 
@@ -161,6 +161,33 @@ describe( "GlyphHangerSubset", function() {
 		assert.equal( fs.readFileSync( path.join( dir, "sourcesanspro-regular-subset.ttf" ) ).readUInt32BE(0), 0x00010000 );
 		assert.equal( fs.readFileSync( path.join( dir, "sourcesanspro-regular-subset.woff2" ) ).toString( "latin1", 0, 4 ), "wOF2" );
 		fs.rmSync( dir, { recursive: true } );
+	});
+
+	it( "setFontFiles accepts { name, buffer } entries", function() {
+		let dir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-test-" ) );
+		let subset = new Subsetter();
+		subset.setEngine( "harfbuzz" );
+		subset.setFormats( "woff2" );
+		subset.setOutputDirectory( dir );
+		subset.setFontFiles([ { name: "Source.ttf", buffer: FONT } ]);
+		subset.subsetAll( "U+41-43" );
+
+		assert.equal( fs.readFileSync( path.join( dir, "Source-subset.woff2" ) ).toString( "latin1", 0, 4 ), "wOF2" );
+		fs.rmSync( dir, { recursive: true } );
+	});
+
+	it( "{ name, buffer } entries don’t need a file extension", function() {
+		let subset = new Subsetter();
+		assert.equal( subset.getFilenameFromTTFPath({ name: "Lato", buffer: FONT }), "Lato-subset.ttf" );
+		assert.equal( subset.getFilenameFromTTFPath({ name: "Font Awesome 6.5", buffer: FONT }, "woff2"), "Font Awesome 6.5-subset.woff2" );
+		assert.equal( subset.getFilenameFromTTFPath( "fonts/Lato.otf" ), "Lato-subset.otf" );
+		assert.equal( subset.getFilenameFromTTFPath( "fonts/Lato.woff2" ), "Lato-subset.ttf" );
+	});
+
+	it( "setFontFiles rejects other entries", function() {
+		for( let entry of [ FONT, { name: "a.ttf" }, { buffer: FONT } ] ) {
+			assert.throws( () => new Subsetter().setFontFiles([ entry ]), /file paths or \{ name, buffer \}/ );
+		}
 	});
 
 	it( "subsetWithHarfBuzz keeps variable font axes", function() {
@@ -176,7 +203,7 @@ describe( "GlyphHangerSubset", function() {
 	});
 
 	it( "subsetFont keeps only --axes", function() {
-		let subset = new GlyphHangerSubset();
+		let subset = new Subsetter();
 		subset.setEngine( "harfbuzz" );
 		subset.setAxes( "wght" );
 
@@ -187,13 +214,13 @@ describe( "GlyphHangerSubset", function() {
 	});
 
 	it( "a bare --axes keeps all axes", function() {
-		let subset = new GlyphHangerSubset();
+		let subset = new Subsetter();
 		subset.setAxes( true );
 		assert.equal( subset.getAxes(), undefined );
 	});
 
 	it( "subsetFont with --axes=none removes all axes", function() {
-		let subset = new GlyphHangerSubset();
+		let subset = new Subsetter();
 		subset.setEngine( "harfbuzz" );
 		subset.setAxes( "none" );
 		let tables = getTables( subset.subsetFont( "test/fonts/fredoka/Fredoka-Variable.ttf", "U+20-7E" ) );
@@ -201,12 +228,12 @@ describe( "GlyphHangerSubset", function() {
 	});
 
 	it( "setAxes validates tags", function() {
-		let subset = new GlyphHangerSubset();
+		let subset = new Subsetter();
 		subset.setAxes( "wght, wdth" );
 		assert.deepEqual( subset.getAxes(), ["wght", "wdth"] );
 
 		for( let value of ["weight", "wdth:100", "wd"] ) {
-			assert.throws( () => new GlyphHangerSubset().setAxes( value ), /Invalid --axes tag/, value );
+			assert.throws( () => new Subsetter().setAxes( value ), /Invalid --axes tag/, value );
 		}
 	});
 });

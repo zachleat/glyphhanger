@@ -8,7 +8,7 @@ import { createGlyphHanger } from "../src/glyphhanger-script.js";
 const { JSDOM } = jsdom;
 const GlyphHangerScript = createGlyphHanger(CharacterSet);
 
-// ignore not implemented pseudo errors (see also GlyphHangerEnvironment.js)
+// ignore not implemented pseudo errors (see also Environment.js)
 let virtualConsole = new jsdom.VirtualConsole();
 virtualConsole.forwardTo(console, { jsdomErrors: ["css-parsing", "resource-loading", "unhandled-exception"]});
 

@@ -1,6 +1,6 @@
 # glyphhanger-core
 
-The browser-free part of [glyphhanger](https://www.npmjs.com/package/glyphhanger): web font subsetting, TTF/OTF/WOFF/WOFF2 conversion and `@font-face` output. No jsdom or Puppeteer.
+The browser-free pieces of [glyphhanger](https://www.npmjs.com/package/glyphhanger): web font subsetting, TTF/OTF/WOFF/WOFF2 conversion and `@font-face` output.
 
 To find the glyphs used on a web page, use the [`glyphhanger`](https://www.npmjs.com/package/glyphhanger) CLI.
 
@@ -22,34 +22,73 @@ pip3 install fonttools
 
 ## Usage
 
+Build the characters to keep with [`characterset`](https://www.npmjs.com/package/characterset) (`npm install characterset`).
+
 ```js
-import { GlyphHangerAllowlist, GlyphHangerSubset, GlyphHangerFontFace } from "glyphhanger-core";
+import CharacterSet from "characterset";
+import { Subsetter } from "glyphhanger-core";
 
-let allowlist = new GlyphHangerAllowlist("ABCD", { US_ASCII: true });
+let chars = new CharacterSet("Hello world").union(new CharacterSet("—"));
+let range = chars.toHexRangeString(); // "U+20,U+48,U+64,U+65,U+6C,U+6F,U+72,U+77,U+2014"
 
-let subset = new GlyphHangerSubset();
-subset.setFontFilesGlob("fonts/*.ttf");
+let subset = new Subsetter();
+subset.setFontFiles(["fonts/LatoLatin-Regular.ttf", "fonts/LatoLatin-Italic.ttf"]);
+// or subset.setFontFilesGlob("fonts/*.ttf")
 subset.setFormats("woff2,woff");
 subset.setOutputDirectory("dist/");
 subset.setAxes("wght"); // keep only these variable font axes, or "none" for a static font
-subset.subsetAll(allowlist.getAllowlistAsUnicodes());
-
-let fontface = new GlyphHangerFontFace();
-fontface.setFamilies("My Family");
-fontface.setSubset(subset);
-fontface.setUnicodeRange(allowlist.getAllowlistAsUnicodes());
-fontface.setCSSOutput(true);
-fontface.writeCSSFiles();
+subset.subsetAll(range);
 ```
 
-### Allowlists
+### Subset a font from Google Fonts
 
-`GlyphHangerAllowlist` converts between characters and `unicode-range` values.
+Download a raw source font from [`google/fonts`](https://github.com/google/fonts) with [`@11ty/eleventy-fetch`](https://www.11ty.dev/docs/plugins/fetch/) (cached for a day).
 
 ```js
-new GlyphHangerAllowlist("ABCD").getAllowlistAsUnicodes(); // "U+41-44"
-new GlyphHangerAllowlist("U+41-44").getAllowlist(); // "ABCD"
-new GlyphHangerAllowlist("™", { LATIN: true }); // `US_ASCII` and `LATIN` presets
+import Fetch from "@11ty/eleventy-fetch";
+import CharacterSet from "characterset";
+import { Subsetter } from "glyphhanger-core";
+
+let buffer = await Fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Regular.ttf", {
+	duration: "1d",
+	type: "buffer",
+});
+
+let subset = new Subsetter();
+subset.setFontFiles([{ name: "Lato-Regular", buffer }]);
+subset.setFormats("woff2");
+subset.setOutputDirectory("fonts/");
+subset.subsetAll(new CharacterSet("Hello world").toHexRangeString());
+// Subsetting Lato to Lato-subset.woff2 (was 656.57 kB, now 3.94 kB)
+```
+
+### `@font-face` CSS toString
+
+```js
+import CharacterSet from "characterset";
+import { FontFaceCss, Subsetter } from "glyphhanger-core";
+
+let fontface = new FontFaceCss();
+fontface.setFamilies("My Family");
+fontface.setUnicodeRange(new CharacterSet("ABCD").toHexRangeString());
+fontface.toString();
+// @font-face {
+//   font-family: My Family;
+//   unicode-range: U+41-44;
+// }
+
+// Pass a font path to add `src` and variable font axis descriptors (the font is read, not written).
+let subset = new Subsetter();
+subset.setFormats("woff2,woff");
+subset.setAxes("wght");
+fontface.setSubset(subset);
+fontface.toString("fonts/Fredoka-Variable.ttf");
+// @font-face {
+//   font-family: My Family;
+//   src: url(Fredoka-Variable-subset.woff2) format("woff2"), url(Fredoka-Variable-subset.woff) format("woff");
+//   font-weight: 300 700;
+//   unicode-range: U+41-44;
+// }
 ```
 
 ### Debug Mode

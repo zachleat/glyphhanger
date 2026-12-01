@@ -166,7 +166,7 @@ class PuppeteerEnvironment {
 	}
 }
 
-export class GlyphHangerEnvironment {
+export class Environment {
 	setEnvironment(env) {
 		this.envStr = env.toLowerCase();
 	}

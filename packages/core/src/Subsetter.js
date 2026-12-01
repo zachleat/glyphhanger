@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { debuglog, styleText } from "node:util";
-import { GlyphHangerFormat } from "./GlyphHangerFormat.js";
+import { Format } from "./Format.js";
 import { pinAxesWithHarfBuzz, subsetWithHarfBuzz } from "./HarfBuzzSubset.js";
 import { readVariationAxes, toSfnt, toWoff, toWoff2 } from "./webfont/WebFontWrapper.js";
 
@@ -19,9 +19,9 @@ function formatFileSize(bytes) {
 	}).format(bytes / 1000 ** exponent);
 }
 
-export class GlyphHangerSubset {
+export class Subsetter {
 	constructor() {
-		this.formats = new GlyphHangerFormat();
+		this.formats = new Format();
 	}
 
 	// Allowlist of variable font axes to keep; every other axis is fixed at its default and removed with HarfBuzz after either engine subsets. `none` removes all of them.
@@ -64,8 +64,22 @@ export class GlyphHangerSubset {
 		this.fontPaths = fs.globSync( ttfFilesGlob );
 	}
 
+	// Each entry is a file path or a `{ name, buffer }` object; `name` (a filename or family name like `Lato`) sets the output filenames.
 	setFontFiles( ttfFontFiles ) {
+		for( let font of ttfFontFiles ) {
+			if( typeof font !== "string" && !( typeof font?.name === "string" && font.buffer instanceof Uint8Array ) ) {
+				throw new Error( "setFontFiles entries must be file paths or { name, buffer } objects." );
+			}
+		}
 		this.fontPaths = ttfFontFiles;
+	}
+
+	getFontName( font ) {
+		return typeof font === "string" ? font : font.name;
+	}
+
+	readFont( font ) {
+		return typeof font === "string" ? fs.readFileSync( font ) : Buffer.from( font.buffer );
 	}
 
 	setFormats( formatsString ) {
@@ -114,11 +128,21 @@ export class GlyphHangerSubset {
 		return files;
 	}
 
+	// Only font extensions count, so a name like `Font Awesome 6.5` keeps its `.5`.
+	getFontExtension( font ) {
+		let ext = path.extname( this.getFontName( font ) );
+		return [".ttf", ".otf", ".woff", ".woff2"].includes( ext.toLowerCase() ) ? ext : "";
+	}
+
+	getFontBaseName( font ) {
+		return path.basename( this.getFontName( font ), this.getFontExtension( font ) );
+	}
+
 	getFilenameFromTTFPath( ttfPath, format ) {
-		var fontPath = path.parse( ttfPath );
-		// Subsetting a WOFF/WOFF2 input to the ttf format writes uncompressed font data.
-		var ext = format ? "." + format : ( [".woff", ".woff2"].includes( fontPath.ext.toLowerCase() ) ? ".ttf" : fontPath.ext );
-		var outputFilename = fontPath.name + "-subset" + ext;
+		let inputExt = this.getFontExtension( ttfPath );
+		// Subsetting a WOFF/WOFF2 input (or a name without an extension) to the ttf format writes uncompressed font data.
+		var ext = format ? "." + format : ( ["", ".woff", ".woff2"].includes( inputExt.toLowerCase() ) ? ".ttf" : inputExt );
+		var outputFilename = this.getFontBaseName( ttfPath ) + "-subset" + ext;
 		return outputFilename;
 	}
 
@@ -138,6 +162,7 @@ export class GlyphHangerSubset {
 	}
 
 	limitAxes( inputFile, sfnt ) {
+		let name = this.getFontName( inputFile );
 		let keep = this.getAxes();
 		if( !keep ) {
 			return sfnt;
@@ -146,7 +171,7 @@ export class GlyphHangerSubset {
 		let fontAxes = readVariationAxes( sfnt ).map( axis => axis.tag );
 		let missing = keep.filter( tag => !fontAxes.includes( tag ) );
 		if( missing.length ) {
-			console.log( styleText("yellow", `Warning: ${inputFile} has no ${missing.join(", ")} axis.` ) );
+			console.log( styleText("yellow", `Warning: ${name} has no ${missing.join(", ")} axis.` ) );
 		}
 
 		let removed = fontAxes.filter( tag => !keep.includes( tag ) );
@@ -154,13 +179,13 @@ export class GlyphHangerSubset {
 			return sfnt;
 		}
 
-		console.log( "Removing variable font axes from", inputFile + ":", removed.join(", ") );
+		console.log( "Removing variable font axes from", name + ":", removed.join(", ") );
 		return pinAxesWithHarfBuzz( sfnt, removed );
 	}
 
 	// Both engines output a subset TTF/OTF once per font; WOFF/WOFF2 are wrapped in JavaScript so the formats match.
 	subsetWithEngine( inputFile, unicodes ) {
-		let input = fs.readFileSync( inputFile );
+		let input = this.readFont( inputFile );
 		let font = toSfnt( input );
 
 		if( this.engine !== "harfbuzz" ) {
@@ -168,7 +193,7 @@ export class GlyphHangerSubset {
 			let outputFile = path.join( tmpDir, "output.ttf" );
 			let inputPath = inputFile;
 			// pyftsubset gets decoded WOFF/WOFF2 input so it doesn’t need Python brotli.
-			if( font !== input ) {
+			if( font !== input || typeof inputFile !== "string" ) {
 				inputPath = path.join( tmpDir, "input.ttf" );
 				fs.writeFileSync( inputPath, font );
 			}
@@ -197,7 +222,7 @@ export class GlyphHangerSubset {
 			}
 		}
 
-		debug("HarfBuzz subset: %o", inputFile);
+		debug("HarfBuzz subset: %o", this.getFontName( inputFile ));
 		return subsetWithHarfBuzz( font, unicodes );
 	}
 
@@ -207,8 +232,9 @@ export class GlyphHangerSubset {
 	}
 
 	writeFont( inputFile, sfnt, unicodes, format ) {
+		var name = this.getFontName( inputFile );
 		var outputFilename = this.getFilenameFromTTFPath( inputFile, format === "ttf" ? undefined : format );
-		var outputDir = this.outputDirectory || path.parse( inputFile ).dir;
+		var outputDir = this.outputDirectory || path.dirname( name );
 		var outputFullPath = path.join( outputDir, outputFilename );
 		if( outputDir ) {
 			fs.mkdirSync( outputDir, { recursive: true } );
@@ -225,7 +251,7 @@ export class GlyphHangerSubset {
 		if( !unicodes ) {
 			console.log( styleText("yellow", "Warning: the unicode range for " + outputFilename + " was empty! Is your --family wrong? Was your URL empty?" ) );
 		}
-		var inputStat = fs.statSync( inputFile );
-		console.log( "Subsetting", inputFile, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputStat.size ) ) + ", now " + styleText("green", formatFileSize( output.length ) ) + ") using " + this.engine );
+		var inputSize = typeof inputFile === "string" ? fs.statSync( inputFile ).size : inputFile.buffer.length;
+		console.log( "Subsetting", name, "to", outputFilename, "(was " + styleText("red", formatFileSize( inputSize ) ) + ", now " + styleText("green", formatFileSize( output.length ) ) + ") using " + this.engine );
 	}
 }

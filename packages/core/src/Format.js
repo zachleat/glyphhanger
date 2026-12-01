@@ -1,14 +1,14 @@
-export function GlyphHangerFormat( formatsString ) {
+export function Format( formatsString ) {
 	this.setFormats( formatsString || "woff2" );
 }
 
-GlyphHangerFormat.prototype.setFormats = function( formatsString ) {
+Format.prototype.setFormats = function( formatsString ) {
 	var lookup = {};
 	formatsString.split( "," ).forEach(function( format ) {
 		lookup[ format.trim().toLowerCase() ] = true;
 	})
 	this.formats = lookup;
 };
-GlyphHangerFormat.prototype.hasFormat = function( format ) {
+Format.prototype.hasFormat = function( format ) {
 	return this.formats[ format ] === true;
 };

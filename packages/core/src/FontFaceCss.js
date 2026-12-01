@@ -9,7 +9,7 @@ const AXIS_DESCRIPTORS = {
 	wdth: axis => `font-stretch: ${axis.min}% ${axis.max}%`,
 };
 
-export class GlyphHangerFontFace {
+export class FontFaceCss {
 	constructor() {
 		this.cssOutput = false;
 	}
@@ -66,7 +66,7 @@ export class GlyphHangerFontFace {
 			content.push(`  src: ${this.getSrcDescriptor(ttfPath)};`);
 
 			let keep = this.subset.getAxes();
-			let axes = readVariationAxes( toSfnt( fs.readFileSync( ttfPath ) ) ).filter( axis => !keep || keep.includes( axis.tag ) );
+			let axes = readVariationAxes( toSfnt( this.subset.readFont( ttfPath ) ) ).filter( axis => !keep || keep.includes( axis.tag ) );
 			for( let axis of axes ) {
 				if( AXIS_DESCRIPTORS[axis.tag] ) {
 					content.push(`  ${AXIS_DESCRIPTORS[axis.tag](axis)};`);
@@ -92,9 +92,8 @@ ${content.join("\n")}
 		let paths = this.subset.getPaths();
 		let outputDir = this.subset.getOutputDirectory();
 		for( let filePath of paths ) {
-			let parsed = path.parse(filePath);
-			let dir = outputDir || parsed.dir;
-			let outputFile = path.join( dir, parsed.name + ".css" );
+			let dir = outputDir || path.dirname(this.subset.getFontName(filePath));
+			let outputFile = path.join( dir, this.subset.getFontBaseName(filePath) + ".css" );
 			console.log("Writing CSS file:", outputFile);
 			if(dir) {
 				fs.mkdirSync(dir, { recursive: true });

@@ -1,8 +1,8 @@
 import { debuglog, styleText } from "node:util";
 import CharacterSet from "characterset";
 import { WebServer } from "./WebServer.js";
-import { GlyphHangerAllowlist } from "glyphhanger-core/src/GlyphHangerAllowlist.js";
-import { GlyphHangerEnvironment } from "./GlyphHangerEnvironment.js";
+import { Allowlist } from "glyphhanger-core/src/Allowlist.js";
+import { Environment } from "./Environment.js";
 
 const debug = debuglog("glyphhanger");
 
@@ -14,8 +14,8 @@ export class GlyphHanger {
 
 		this.timeout = 30000;
 		this.onlyVisible = false;
-		this.allowlist = new GlyphHangerAllowlist();
-		this.env = new GlyphHangerEnvironment();
+		this.allowlist = new Allowlist();
+		this.env = new Environment();
 	}
 
 	setEnvironmentJSDOM() {

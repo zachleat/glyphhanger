@@ -2,9 +2,9 @@
 import { debuglog, parseArgs, styleText } from "node:util";
 import { text } from "node:stream/consumers";
 import { GlyphHanger } from "./src/GlyphHanger.js";
-import { GlyphHangerAllowlist } from "glyphhanger-core/src/GlyphHangerAllowlist.js";
-import { GlyphHangerSubset } from "glyphhanger-core/src/GlyphHangerSubset.js";
-import { GlyphHangerFontFace } from "glyphhanger-core/src/GlyphHangerFontFace.js";
+import { Allowlist } from "glyphhanger-core/src/Allowlist.js";
+import { Subsetter } from "glyphhanger-core/src/Subsetter.js";
+import { FontFaceCss } from "glyphhanger-core/src/FontFaceCss.js";
 import { MultipleSpiderPig } from "./src/MultipleUrlSpiderPig.js";
 import { WebServer } from "./src/WebServer.js";
 import pkg from "./package.json" with { type: "json" };
@@ -37,7 +37,7 @@ const { values, positionals } = parseArgs({
 const argv = { ...values, _: positionals };
 const debug = debuglog( "glyphhanger:cli" );
 
-var allowlist = new GlyphHangerAllowlist( argv.w || argv.allowlist || argv.whitelist, {
+var allowlist = new Allowlist( argv.w || argv.allowlist || argv.whitelist, {
 	US_ASCII: argv.US_ASCII,
 	LATIN: argv.LATIN
 });
@@ -59,7 +59,7 @@ if( argv.jsdom ) {
 	gh.setEnvironmentJSDOM();
 }
 
-var subset = new GlyphHangerSubset();
+var subset = new Subsetter();
 subset.setOutputDirectory(argv.output);
 try {
 	subset.setEngine(argv.engine);
@@ -76,7 +76,7 @@ if( argv.subset ) {
 	subset.setFontFilesGlob( argv.subset );
 }
 
-var fontface = new GlyphHangerFontFace();
+var fontface = new FontFaceCss();
 fontface.setFamilies( argv.family );
 fontface.setCSSOutput( argv.css );
 
@@ -153,7 +153,7 @@ if( argv.subset ) {
 			fontface.setUnicodeRange( gh.getUnicodeRange() );
 			fontface.writeCSSFiles();
 		} catch(e) {
-			console.log(styleText("red", "GlyphHangerFontFace Error: "), e);
+			console.log(styleText("red", "FontFaceCss Error: "), e);
 			process.exitCode = 1;
 		}
 
@@ -162,14 +162,14 @@ if( argv.subset ) {
 				subset.subsetAll( gh.getUnicodeRange() );
 			}
 		} catch(e) {
-			console.log(styleText("red", "GlyphHangerSubset Error: "), e);
+			console.log(styleText("red", "Subsetter Error: "), e);
 			process.exitCode = 1;
 		}
 
 		try {
 			fontface.output();
 		} catch(e) {
-			console.log(styleText("red", "GlyphHangerFontFace Error: "), e);
+			console.log(styleText("red", "FontFaceCss Error: "), e);
 			process.exitCode = 1;
 		}
 	} else { // not using URLs
@@ -181,7 +181,7 @@ if( argv.subset ) {
 				subset.subsetAll( !allowlist.isEmpty() ? allowlist.getAllowlistAsUnicodes() : allowlist.getUniversalRangeAsUnicodes() );
 			} catch(e) {
 				process.exitCode = 1;
-				console.log(styleText("red", "GlyphHangerSubset Error: "), e);
+				console.log(styleText("red", "Subsetter Error: "), e);
 			}
 
 			try {
@@ -192,7 +192,7 @@ if( argv.subset ) {
 				fontface.output();
 			} catch(e) {
 				process.exitCode = 1;
-				console.log(styleText("red", "GlyphHangerFontFace Error: "), e);
+				console.log(styleText("red", "FontFaceCss Error: "), e);
 			}
 		} else if( !allowlist.isEmpty() ) {
 			// not subsetting, just output the code points (can convert allowlist string to code points)
@@ -204,7 +204,7 @@ if( argv.subset ) {
 				fontface.output();
 			} catch(e) {
 				process.exitCode = 1;
-				console.log(styleText("red", "GlyphHangerFontFace Error: "), e);
+				console.log(styleText("red", "FontFaceCss Error: "), e);
 			}
 		} else {
 			gh.outputHelp();

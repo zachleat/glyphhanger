@@ -1,6 +1,6 @@
 {
   "name": "glyphhanger",
-  "version": "7.2.0",
+  "version": "7.3.0",
   "description": "A tool to ease webfont subsetting.",
   "type": "module",
   "main": "src/GlyphHanger.js",
@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "characterset": "^2.0.0",
-    "glyphhanger-core": "^7.2.0",
+    "glyphhanger-core": "^1.0.0",
     "jsdom": "^31.0.1",
     "puppeteer": "^25.19.0"
   }

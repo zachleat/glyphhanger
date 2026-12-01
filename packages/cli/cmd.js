@@ -73,7 +73,7 @@ if( argv.formats ) {
 	subset.setFormats( argv.formats );
 }
 if( argv.subset ) {
-	subset.setFontFilesGlob( argv.subset );
+	subset.setInputFilesGlob( argv.subset );
 }
 
 var fontface = new FontFaceCss();
@@ -159,7 +159,7 @@ if( argv.subset ) {
 
 		try {
 			if( argv.subset ) {
-				subset.subsetAll( gh.getUnicodeRange() );
+				subset.write( gh.getUnicodeRange() );
 			}
 		} catch(e) {
 			console.log(styleText("red", "Subsetter Error: "), e);
@@ -178,7 +178,7 @@ if( argv.subset ) {
 
 			try {
 				// --subset with or without --allowlist
-				subset.subsetAll( !allowlist.isEmpty() ? allowlist.getAllowlistAsUnicodes() : allowlist.getUniversalRangeAsUnicodes() );
+				subset.write( !allowlist.isEmpty() ? allowlist.getAllowlistAsUnicodes() : allowlist.getUniversalRangeAsUnicodes() );
 			} catch(e) {
 				process.exitCode = 1;
 				console.log(styleText("red", "Subsetter Error: "), e);

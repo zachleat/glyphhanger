@@ -163,14 +163,14 @@ describe( "Subsetter", function() {
 		fs.rmSync( dir, { recursive: true } );
 	});
 
-	it( "setFontFiles accepts { name, buffer } entries", function() {
+	it( "setInput accepts { name, buffer } entries", function() {
 		let dir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-test-" ) );
 		let subset = new Subsetter();
 		subset.setEngine( "harfbuzz" );
 		subset.setFormats( "woff2" );
 		subset.setOutputDirectory( dir );
-		subset.setFontFiles([ { name: "Source.ttf", buffer: FONT } ]);
-		subset.subsetAll( "U+41-43" );
+		subset.setInput([ { name: "Source.ttf", buffer: FONT } ]);
+		subset.write( "U+41-43" );
 
 		assert.equal( fs.readFileSync( path.join( dir, "Source-subset.woff2" ) ).toString( "latin1", 0, 4 ), "wOF2" );
 		fs.rmSync( dir, { recursive: true } );
@@ -184,15 +184,27 @@ describe( "Subsetter", function() {
 		assert.equal( subset.getFilenameFromTTFPath( "fonts/Lato.woff2" ), "Lato-subset.ttf" );
 	});
 
-	it( "setFontFiles rejects other entries", function() {
+	it( "setFontFiles aliases setInput", function() {
+		let subset = new Subsetter();
+		subset.setFontFiles([ "a.ttf" ]);
+		assert.deepEqual( subset.getPaths(), [ "a.ttf" ] );
+	});
+
+	it( "setInput rejects other entries", function() {
 		for( let entry of [ FONT, { name: "a.ttf" }, { buffer: FONT } ] ) {
-			assert.throws( () => new Subsetter().setFontFiles([ entry ]), /file paths or \{ name, buffer \}/ );
+			assert.throws( () => new Subsetter().setInput([ entry ]), /file paths or \{ name, buffer \}/ );
 		}
 	});
 
-	it( "setFontFilesGlob warns when nothing matches", function( t ) {
+	it( "setFontFilesGlob aliases setInputFilesGlob", function() {
+		let subset = new Subsetter();
+		subset.setFontFilesGlob( "test/fonts/lato/*.ttf" );
+		assert.equal( subset.getPaths().length, 3 );
+	});
+
+	it( "setInputFilesGlob warns when nothing matches", function( t ) {
 		let log = t.mock.method( console, "log", () => {} );
-		new Subsetter().setFontFilesGlob( "test/fonts/missing-*.ttf" );
+		new Subsetter().setInputFilesGlob( "test/fonts/missing-*.ttf" );
 		assert.match( log.mock.calls[0].arguments[0], /--subset=test\/fonts\/missing-\*\.ttf matched no font files/ );
 	});
 
@@ -223,6 +235,31 @@ describe( "Subsetter", function() {
 		let subset = new Subsetter();
 		subset.setAxes( true );
 		assert.equal( subset.getAxes(), undefined );
+	});
+
+	it( "toBuffer returns what write would create", function() {
+		let dir = fs.mkdtempSync( path.join( os.tmpdir(), "glyphhanger-test-" ) );
+		let subset = new Subsetter();
+		subset.setEngine( "harfbuzz" );
+		subset.setFormats( "ttf,woff2" );
+		subset.setOutputDirectory( dir );
+		subset.setInput([ "test/fonts/sourcesanspro-regular.ttf", { name: "Lato", buffer: fs.readFileSync( "test/fonts/lato/LatoLatin-Regular.ttf" ) } ]);
+
+		let results = subset.toBuffer( "U+41-43" );
+		assert.deepEqual( results.map( ({ name, format, filename }) => [name, format, filename] ), [
+			["test/fonts/sourcesanspro-regular.ttf", "ttf", "sourcesanspro-regular-subset.ttf"],
+			["test/fonts/sourcesanspro-regular.ttf", "woff2", "sourcesanspro-regular-subset.woff2"],
+			["Lato", "ttf", "Lato-subset.ttf"],
+			["Lato", "woff2", "Lato-subset.woff2"],
+		]);
+		assert.equal( results[1].buffer.toString( "latin1", 0, 4 ), "wOF2" );
+		assert.deepEqual( fs.readdirSync( dir ), [] );
+
+		subset.subsetAll( "U+41-43" );
+		for( let { filename, buffer } of results ) {
+			assert.deepEqual( fs.readFileSync( path.join( dir, filename ) ), buffer );
+		}
+		fs.rmSync( dir, { recursive: true } );
 	});
 
 	it( "subsetFont with --axes=none removes all axes", function() {

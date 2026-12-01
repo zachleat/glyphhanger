@@ -32,12 +32,12 @@ let chars = new CharacterSet("Hello world").union(new CharacterSet("—"));
 let range = chars.toHexRangeString(); // "U+20,U+48,U+64,U+65,U+6C,U+6F,U+72,U+77,U+2014"
 
 let subset = new Subsetter();
-subset.setFontFiles(["fonts/LatoLatin-Regular.ttf", "fonts/LatoLatin-Italic.ttf"]);
-// or subset.setFontFilesGlob("fonts/*.ttf")
+subset.setInput(["fonts/LatoLatin-Regular.ttf", "fonts/LatoLatin-Italic.ttf"]);
+// or subset.setInputFilesGlob("fonts/*.ttf")
 subset.setFormats("woff2,woff");
 subset.setOutputDirectory("dist/");
 subset.setAxes("wght"); // keep only these variable font axes, or "none" for a static font
-subset.subsetAll(range);
+subset.write(range);
 ```
 
 ### Subset a font from Google Fonts
@@ -55,11 +55,27 @@ let buffer = await Fetch("https://raw.githubusercontent.com/google/fonts/main/of
 });
 
 let subset = new Subsetter();
-subset.setFontFiles([{ name: "Lato-Regular", buffer }]);
+subset.setInput([{ name: "Lato-Regular", buffer }]);
 subset.setFormats("woff2");
 subset.setOutputDirectory("fonts/");
-subset.subsetAll(new CharacterSet("Hello world").toHexRangeString());
+subset.write(new CharacterSet("Hello world").toHexRangeString());
 // Subsetting Lato to Lato-subset.woff2 (was 656.57 kB, now 3.94 kB)
+```
+
+### Subset without writing files
+
+`toBuffer()` returns the files `write()` would create, without writing them.
+
+```js
+import CharacterSet from "characterset";
+import { Subsetter } from "glyphhanger-core";
+
+let subsetter = new Subsetter();
+subsetter.setInput(["fonts/Lato-Regular.ttf"]);
+subsetter.setFormats("woff2");
+
+subsetter.toBuffer(new CharacterSet("ABC").toHexRangeString());
+// [{ name: "fonts/Lato-Regular.ttf", format: "woff2", filename: "Lato-Regular-subset.woff2", buffer: <Buffer …> }]
 ```
 
 ### `@font-face` CSS toString

@@ -60,21 +60,31 @@ export class Subsetter {
 		return this.outputDirectory;
 	}
 
-	setFontFilesGlob( ttfFilesGlob ) {
+	setInputFilesGlob( ttfFilesGlob ) {
 		this.fontPaths = fs.globSync( ttfFilesGlob );
 		if( !this.fontPaths.length ) {
 			console.log( styleText("yellow", `Warning: --subset=${ttfFilesGlob} matched no font files.` ) );
 		}
 	}
 
+	// Alias for the pre-split name.
+	setFontFilesGlob( ttfFilesGlob ) {
+		this.setInputFilesGlob( ttfFilesGlob );
+	}
+
 	// Each entry is a file path or a `{ name, buffer }` object; `name` (a filename or family name like `Lato`) sets the output filenames.
-	setFontFiles( ttfFontFiles ) {
+	setInput( ttfFontFiles ) {
 		for( let font of ttfFontFiles ) {
 			if( typeof font !== "string" && !( typeof font?.name === "string" && font.buffer instanceof Uint8Array ) ) {
-				throw new Error( "setFontFiles entries must be file paths or { name, buffer } objects." );
+				throw new Error( "setInput entries must be file paths or { name, buffer } objects." );
 			}
 		}
 		this.fontPaths = ttfFontFiles;
+	}
+
+	// Alias for the pre-split name.
+	setFontFiles( ttfFontFiles ) {
+		this.setInput( ttfFontFiles );
 	}
 
 	getFontName( font ) {
@@ -149,7 +159,7 @@ export class Subsetter {
 		return outputFilename;
 	}
 
-	subsetAll( unicodes ) {
+	write( unicodes ) {
 		for( let fontPath of this.fontPaths ) {
 			let sfnt = this.subsetFont( fontPath, unicodes );
 			for( let format of ["ttf", "woff", "woff2"] ) {
@@ -160,8 +170,43 @@ export class Subsetter {
 		}
 	}
 
+	// Returns the files write() would create, in memory: `[{ name, format, filename, buffer }]` for each input and format.
+	toBuffer( unicodes ) {
+		let results = [];
+		for( let font of this.fontPaths ) {
+			let sfnt = this.subsetFont( font, unicodes );
+			for( let format of ["ttf", "woff", "woff2"] ) {
+				if( this.formats.hasFormat( format ) ) {
+					results.push({
+						name: this.getFontName( font ),
+						format,
+						filename: this.getFilenameFromTTFPath( font, format === "ttf" ? undefined : format ),
+						buffer: this.encode( sfnt, format ),
+					});
+				}
+			}
+		}
+		return results;
+	}
+
+	// Alias for the pre-split name.
+	subsetAll( unicodes ) {
+		return this.write( unicodes );
+	}
+
+	// Subsets one font (a path or `{ name, buffer }`) to uncompressed TTF/OTF data.
 	subsetFont( inputFile, unicodes ) {
 		return this.limitAxes( inputFile, this.subsetWithEngine( inputFile, unicodes ) );
+	}
+
+	encode( sfnt, format ) {
+		if( format === "woff" ) {
+			return toWoff( sfnt );
+		}
+		if( format === "woff2" ) {
+			return toWoff2( sfnt );
+		}
+		return sfnt;
 	}
 
 	limitAxes( inputFile, sfnt ) {
@@ -243,12 +288,7 @@ export class Subsetter {
 			fs.mkdirSync( outputDir, { recursive: true } );
 		}
 
-		let output = sfnt;
-		if( format === "woff" ) {
-			output = toWoff( sfnt );
-		} else if( format === "woff2" ) {
-			output = toWoff2( sfnt );
-		}
+		let output = this.encode( sfnt, format );
 		fs.writeFileSync( outputFullPath, output );
 
 		if( !unicodes ) {

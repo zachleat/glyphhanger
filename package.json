@@ -1,41 +1,12 @@
 {
-  "name": "glyphhanger",
-  "version": "7.2.0",
-  "description": "A tool to ease webfont subsetting.",
+  "private": true,
   "type": "module",
-  "main": "src/GlyphHanger.js",
-  "files": [
-    "cmd.js",
-    "src/"
+  "workspaces": [
+    "packages/core",
+    "packages/cli"
   ],
-  "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
-  },
   "scripts": {
-    "test": "vitest run"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zachleat/glyphhanger.git"
-  },
-  "author": "Zach Leatherman (https://zachleat.com/)",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/zachleat/glyphhanger/issues"
-  },
-  "homepage": "https://github.com/zachleat/glyphhanger#readme",
-  "bin": {
-    "glyphhanger": "./cmd.js"
-  },
-  "dependencies": {
-    "characterset": "^2.0.0",
-    "harfbuzzjs": "^1.6.4",
-    "jsdom": "^31.0.1",
-    "puppeteer": "^25.19.0"
-  },
-  "devDependencies": {
-    "vitest": "^5.1.2",
-    "wawoff2": "^2.0.1"
+    "test": "npm test --workspaces"
   },
   "allowScripts": {
     "puppeteer": true

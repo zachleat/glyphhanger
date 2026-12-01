@@ -1,0 +1,35 @@
+{
+  "name": "glyphhanger-core",
+  "version": "7.2.0",
+  "description": "Webfont subsetting, format conversion and @font-face output for glyphhanger, without a browser.",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "src/"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zachleat/glyphhanger.git",
+    "directory": "packages/core"
+  },
+  "author": "Zach Leatherman (https://zachleat.com/)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/zachleat/glyphhanger/issues"
+  },
+  "homepage": "https://github.com/zachleat/glyphhanger#readme",
+  "dependencies": {
+    "characterset": "^2.0.0",
+    "harfbuzzjs": "^1.6.4"
+  },
+  "devDependencies": {
+    "wawoff2": "^2.0.1"
+  }
+}

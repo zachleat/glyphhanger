@@ -3,9 +3,9 @@ import path from "node:path";
 import fsp from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import jsdom from "jsdom";
-import puppeteer from "puppeteer";
 import CharacterSet from "characterset";
 import { WebServer } from "./WebServer.js";
+import { launchBrowser } from "./Browser.js";
 import { createGlyphHanger } from "./glyphhanger-script.js";
 
 const { JSDOM } = jsdom;
@@ -98,7 +98,7 @@ class PuppeteerEnvironment {
 
 	async getBrowser() {
 		if( !this.browser ) {
-			this.browser = await puppeteer.launch();
+			this.browser = await launchBrowser();
 		}
 
 		return this.browser;

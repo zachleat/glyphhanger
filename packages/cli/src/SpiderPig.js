@@ -1,5 +1,5 @@
-import puppeteer from "puppeteer";
 import { debuglog } from "node:util";
+import { launchBrowser } from "./Browser.js";
 
 const debug = debuglog("glyphhanger:spiderpig");
 
@@ -35,10 +35,7 @@ export class SpiderPig {
 	}
 
 	async start() {
-		this.browser = await puppeteer.launch({
-			headless: "new",
-			args: ['--no-sandbox', '--disable-setuid-sandbox'],
-		});
+		this.browser = await launchBrowser();
 	}
 
 	async getPage(url) {

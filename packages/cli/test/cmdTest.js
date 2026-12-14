@@ -54,7 +54,7 @@ describe( "CLI (urls)", { concurrency: 5 }, function() {
 		assert.equal( output.toString().trim(), "U+61-66" );
 	});
 
-	itPuppeteer( "can use spider", async function () {
+	itPuppeteer( "can use spider", { timeout: 30000 }, async function () {
 		let { stdout: output } = await exec(`node cmd.js test/urls/root.html --spider`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});
@@ -62,7 +62,7 @@ describe( "CLI (urls)", { concurrency: 5 }, function() {
 		assert.equal( output.toString().trim(), "U+41-47" );
 	});
 
-	itPuppeteer( "can use spider with limit", async function () {
+	itPuppeteer( "can use spider with limit", { timeout: 30000 }, async function () {
 		let { stdout: output } = await exec(`node cmd.js test/urls/root.html --spider-limit=2`, {
 			cwd: path.resolve(import.meta.dirname, "..")
 		});

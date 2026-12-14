@@ -241,6 +241,11 @@ glyphhanger ./test.html --jsdom
 echo "this is a test" | glyphhanger --jsdom
 ```
 
+## Environment Variables
+
+* `GLYPHHANGER_NO_SANDBOX=1` launches Chrome without its own sandbox.
+* `GLYPHHANGER_PORT_POOL_SIZE` sets how many ports the local web server tries, starting at `8093` (default `10`).
+
 ## Troubleshooting
 
 * `glyphhanger` uses Puppeteer, the headless Chrome browser. Check out the [Puppeteer Troubleshooting documentation](https://github.com/GoogleChrome/puppeteer/blob/master/docs/troubleshooting.md#chrome-headless-doesnt-launch).
